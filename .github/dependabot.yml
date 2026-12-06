@@ -3,11 +3,20 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       npm-minor-patch:
+        applies-to: version-updates
         update-types: [minor, patch]
+      npm-major:
+        applies-to: version-updates
+        update-types: [major]
+      # Security fixes arrive as alerts fire (not on the schedule); group them
+      # so they come as one PR instead of one per package.
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -15,4 +24,4 @@ updates:
       interval: monthly
     groups:
       actions:
-        update-types: [minor, patch]
+        patterns: ["*"]
