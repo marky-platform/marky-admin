@@ -2,6 +2,7 @@ import { Box, Button, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/paths";
 import EmptyProductsImage from "../../../assets/images/empty-products-transparent.png";
+import ThemeIllustration from "../../../components/ThemeIllustration";
 
 interface EmptyProductsProps {
   businessName?: string;
@@ -34,38 +35,14 @@ const EmptyProducts: React.FC<EmptyProductsProps> = ({
         bgcolor: "surface.main",
       }}
     >
-      {/* El PNG de Figma es transparente y usa trazos casi negros. En modo
-          oscuro se aclaran esos píxeles conservando el alfa y los detalles,
-          para que la mano no desaparezca contra la tarjeta azul. */}
-      <svg
-        aria-hidden="true"
-        width="0"
-        height="0"
-        style={{ position: "absolute" }}
-      >
-        <filter
-          id="empty-products-dark-contrast"
-          colorInterpolationFilters="sRGB"
-        >
-          <feColorMatrix
-            type="matrix"
-            values="0.22 0 0 0 0.72  0 0.22 0 0 0.72  0 0 0.22 0 0.72  0 0 0 1 0"
-          />
-        </filter>
-      </svg>
-      <Box
-        component="img"
+      <ThemeIllustration
         src={EmptyProductsImage}
         // Decorativa: el título de abajo ya dice lo mismo.
         alt=""
-        sx={(theme) => ({
-          display: "block",
+        sx={{
           maxWidth: 201,
           width: "100%",
-          ...theme.applyStyles("dark", {
-            filter: "url(#empty-products-dark-contrast)",
-          }),
-        })}
+        }}
       />
       <Box display="flex" flexDirection="column" gap={1}>
         <Typography

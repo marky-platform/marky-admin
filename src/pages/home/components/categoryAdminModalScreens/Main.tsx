@@ -271,6 +271,7 @@ export const Main: React.FC<MainProps> = ({
         title="¿Estás seguro de eliminar esta categoría?"
         content="Esta acción también eliminará permanentemente los productos vinculados."
         image={DeleteCategoryWarningImage}
+        imageDarkModeContrast
         confirmationCheckboxLabel="Confirmo que deseo eliminar la categoría"
         confirmColor="error"
         confirmText="Eliminar"

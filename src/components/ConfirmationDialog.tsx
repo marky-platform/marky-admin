@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import CancelButton from "./CancelButton";
 import CheckboxWithLabel from "./CheckboxWithLabel";
+import ThemeIllustration from "./ThemeIllustration";
 
 interface ConfirmationDialogProps {
   open: boolean;
@@ -25,6 +26,8 @@ interface ConfirmationDialogProps {
    * header-less "warning" layout (image, centered title/subtitle, optional
    * confirmation checkbox, full-width footer buttons). */
   image?: string;
+  /** Applies the shared dark-mode contrast treatment to a transparent illustration. */
+  imageDarkModeContrast?: boolean;
   /** Optional element layered on top of `image` (e.g. a small warning icon),
    * for illustrations that need a badge/overlay rather than a plain photo. */
   imageOverlay?: React.ReactNode;
@@ -44,6 +47,7 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   confirmText = "Aceptar",
   isLoading = false,
   image,
+  imageDarkModeContrast = false,
   imageOverlay,
   confirmationCheckboxLabel,
   confirmColor = "primary",
@@ -79,12 +83,20 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
           }}
         >
           <Box sx={{ position: "relative", width: 215, height: 197 }}>
-            <Box
-              component="img"
-              src={image}
-              alt=""
-              sx={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
+            {imageDarkModeContrast ? (
+              <ThemeIllustration
+                src={image}
+                alt=""
+                sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+            ) : (
+              <Box
+                component="img"
+                src={image}
+                alt=""
+                sx={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+            )}
             {imageOverlay && (
               <Box
                 sx={{

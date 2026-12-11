@@ -9,6 +9,7 @@ import AuthAside from "../components/AuthAside";
 import AuthLayout from "../components/AuthLayout";
 import Input from "../components/Input";
 import Link from "../components/Link";
+import ThemeIllustration from "../components/ThemeIllustration";
 import { ROUTES } from "../routes/paths";
 import { login } from "../services/authService";
 import { ShowNotification } from "../utils/utils";
@@ -62,8 +63,7 @@ const Login: React.FC = () => {
           highlight="Ahora muéstralo."
           supportText="Organiza y presenta tus productos en un catálogo digital profesional."
           image={
-            <Box
-              component="img"
+            <ThemeIllustration
               src={loginImage}
               alt=""
               sx={{ width: 360, height: 314, objectFit: "contain" }}

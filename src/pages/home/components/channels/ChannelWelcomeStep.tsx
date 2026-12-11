@@ -1,6 +1,7 @@
 import { Box, Button, Typography } from "@mui/material";
 import React from "react";
 import channelsWelcomeImage from "../../../../assets/images/channels-welcome.png";
+import ThemeIllustration from "../../../../components/ThemeIllustration";
 
 interface ChannelWelcomeStepProps {
   onStart: () => void;
@@ -8,10 +9,10 @@ interface ChannelWelcomeStepProps {
 
 const ChannelWelcomeStep: React.FC<ChannelWelcomeStepProps> = ({ onStart }) => (
   <Box textAlign="center" py={4}>
-    <img
+    <ThemeIllustration
       src={channelsWelcomeImage}
       alt="Canales de bienvenida"
-      style={{ marginBottom: 16 }}
+      sx={{ margin: "0 auto 16px" }}
     />
     <Typography variant="h6" gutterBottom>
       Canales de tu marca

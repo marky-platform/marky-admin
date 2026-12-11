@@ -8,6 +8,7 @@ import AuthAside from "../components/AuthAside";
 import AuthLayout from "../components/AuthLayout";
 import Input from "../components/Input";
 import Link from "../components/Link";
+import ThemeIllustration from "../components/ThemeIllustration";
 import { ROUTES } from "../routes/paths";
 import SubmitButtonWithCountdown from "../components/ButtonCountdown";
 import { sendPasswordRecovery } from "../services/authService";
@@ -65,10 +66,10 @@ const RecoverPassword: React.FC = () => {
               : "Tu negocio puede ser atacado si no la cuidas."
           }
           image={
-            <img
+            <ThemeIllustration
               src={RecoverPasswordImage}
               alt=""
-              style={{ width: 360, height: 230, objectFit: "contain" }}
+              sx={{ width: 360, height: 230, objectFit: "contain" }}
             />
           }
         />

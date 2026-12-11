@@ -10,6 +10,7 @@ import AuthLayout from "../components/AuthLayout";
 import FormikPhoneInput from "../components/FormikPhoneInput";
 import Input from "../components/Input";
 import Link from "../components/Link";
+import ThemeIllustration from "../components/ThemeIllustration";
 import { ROUTES } from "../routes/paths";
 import { useNavigate } from "react-router-dom";
 import { register } from "../services/authService";
@@ -92,8 +93,7 @@ const Register: React.FC = () => {
           highlight="listo para mostrarse."
           supportText="Organiza tus productos y crea un catálogo digital profesional para compartir con tus clientes."
           image={
-            <Box
-              component="img"
+            <ThemeIllustration
               src={registerIllustration}
               alt=""
               sx={{ width: "100%", maxWidth: 280 }}
