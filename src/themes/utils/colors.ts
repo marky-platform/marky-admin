@@ -74,6 +74,8 @@ export interface SchemeColors {
     tint: string;
     /** #FAFCFF dashed empty-state fill. */
     tintFaint: string;
+    /** #F6F6F3 canvas behind the empty-catalog card on home (Figma). */
+    emptyCanvas: string;
     /** #FFF4E8 warning/notice fill. */
     warning: string;
     /** Small icon buttons (#EDEDED today). */
@@ -228,6 +230,7 @@ const light: SchemeColors = {
     avatar: "#F3F4F6",
     tint: "#DBE9F9",
     tintFaint: "#FAFCFF",
+    emptyCanvas: "#F6F6F3",
     warning: "#FFF4E8",
     iconButton: "#EDEDED",
     hover: "#EEF6FF",
@@ -331,6 +334,7 @@ const dark: SchemeColors = {
     avatar: "#0E192B", // Figma (modo oscuro)
     tint: "#1B2F4B",
     tintFaint: "#0B1422",
+    emptyCanvas: "#0B1422", // = surface.base
     warning: "#3B2A12", // (proposal)
     iconButton: "#20324B",
     hover: "#1B2D47", // Figma (modo oscuro): input/dropdown hover

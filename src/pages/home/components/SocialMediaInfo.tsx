@@ -3,7 +3,10 @@ import { Box, Typography } from "@mui/material";
 import { ALL_CHANNEL_KEYS, CHANNEL_META } from "./channels/channels.constants";
 import { ChannelEntry, ChannelKey, ChannelsByKey } from "../../../types/channel";
 import { buildChannelExternalUrl } from "../../../mappers/channelMapper";
-import { openExternalUrl, buildLocationMapsUrl } from "../../../utils/externalLinks";
+import {
+  openExternalUrl,
+  isValidLocationUrl,
+} from "../../../utils/externalLinks";
 import { ReactComponent as LocationIcon } from "../../../assets/icons/location.svg";
 import EntryListPopup, { EntryListPopupItem } from "./EntryListPopup";
 import { LocationEntryValue } from "./LocationsModal";
@@ -74,7 +77,11 @@ const SocialMediaInfo: React.FC<SocialMediaInfoProps> = ({
   })).filter(({ entries }) => entries.length > 0);
 
   const hasAnyChannels = filledChannels.length > 0;
-  const filledLocations = locations || [];
+  // Defensa para datos históricos (direcciones de texto libre): solo se
+  // publican ubicaciones con un enlace que se pueda abrir.
+  const filledLocations = (locations || []).filter((location) =>
+    isValidLocationUrl(location.address),
+  );
   const hasLocations = filledLocations.length > 0;
   const isEmpty = !hasAnyChannels && !hasLocations;
   if (isEmpty && readOnly) return null;
@@ -86,7 +93,7 @@ const SocialMediaInfo: React.FC<SocialMediaInfoProps> = ({
 
   const openLocation = (address: string) => {
     onExternalAction?.("location");
-    openExternalUrl(buildLocationMapsUrl(address));
+    openExternalUrl(address);
   };
 
   const handleChannelClick = (key: ChannelKey, entries: ChannelEntry[]) => {

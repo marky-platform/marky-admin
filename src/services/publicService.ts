@@ -17,6 +17,7 @@ export interface PublicBusinessProfile {
   profile_image: string | null;
   headquarter_attributes: { id: number; name: string }[] | null;
   locations: BusinessLocation[];
+  business_type?: "commercial" | "entrepreneur";
 }
 
 export async function getPublicBusinessProfile(

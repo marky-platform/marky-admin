@@ -22,7 +22,7 @@ export const useUpdateBusiness = () => {
 
 export const useUpdateBusinessProfileImage = () => {
   const queryClient = useQueryClient();
-  return useApiMutation<{ profile_image: string }, Error, FormData>({
+  return useApiMutation<{ profile_image_display: string }, Error, FormData>({
     mutationFn: updateProfileImage,
     successMessage: "Imagen de perfil actualizada exitosamente",
     onSuccess: () => {

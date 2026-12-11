@@ -22,6 +22,8 @@ interface BusinessProfilePanelProps {
   attributes: BusinessProfilePanelAttribute[];
   socialMedia: ChannelsByKey;
   locations: LocationEntryValue[];
+  /** Tipo de cuenta persistido durante el onboarding. */
+  businessType?: string;
   /** Public/read-only rendering: hides every empty-state "Agrega..." CTA. */
   readOnly?: boolean;
   /** Replaces the plain avatar (e.g. admin's upload-overlay wrapper). */
@@ -50,6 +52,7 @@ const BusinessProfilePanel: React.FC<BusinessProfilePanelProps> = ({
   attributes,
   socialMedia,
   locations,
+  businessType,
   readOnly = false,
   avatarSlot,
   actionsSlot,
@@ -99,7 +102,7 @@ const BusinessProfilePanel: React.FC<BusinessProfilePanelProps> = ({
         <Box display="flex" alignItems="center" gap={0.5}>
           <StorefrontOutlined sx={{ fontSize: 14, color: "primary.main" }} />
           <Typography sx={{ fontSize: 12, color: "primary.main", fontWeight: 400 }}>
-            Negocio
+            {businessType === "entrepreneur" ? "Emprendedor" : "Negocio"}
           </Typography>
         </Box>
       </Box>

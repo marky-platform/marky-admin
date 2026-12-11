@@ -201,6 +201,7 @@ const PublicBusinessProfilePage: React.FC = () => {
                 attributes={profile.headquarter_attributes || []}
                 socialMedia={socialMedia}
                 locations={profile.locations || []}
+                businessType={profile.business_type}
                 readOnly
                 onExternalAction={handleExternalAction}
               />

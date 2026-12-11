@@ -210,16 +210,28 @@ export const ProductGrid: React.FC = () => {
   }
 
   return (
-    <Box sx={{ px: { xs: 0, md: 8 }, pt: 0, pb: 2 }}>
+    <Box
+      sx={{
+        px: { xs: 0, md: 8 },
+        pt: 0,
+        pb: 2,
+        ...(showEmptyState && {
+          minHeight: { md: "calc(100vh - 70px)" },
+          bgcolor: "surface.emptyCanvas",
+        }),
+      }}
+    >
       <Box
         mb={4}
         sx={{
           boxShadow: (theme) =>
-            `0px 1px 0px 0px ${theme.palette.border.layout}`,
+            showEmptyState
+              ? "none"
+              : `0px 1px 0px 0px ${theme.palette.border.layout}`,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          py: 3,
+          py: showEmptyState ? 1 : 3,
         }}
       >
         <Typography variant="h2" sx={{ display: { xs: "none", md: "block" } }}>

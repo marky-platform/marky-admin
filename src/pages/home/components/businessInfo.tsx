@@ -18,9 +18,11 @@ export const BusinessInfo: React.FC<{
   values: any;
   homePageData?: HomePageData;
   businessId?: string;
+  businessType?: string;
   setFieldValue: (field: string, value: any) => void;
   locations: LocationEntryValue[];
   onOpenEditProfile: () => void;
+  onOpenSocialMedia: () => void;
   openDescriptionModal: () => void;
   openAttributesModal: () => void;
   onOpenPhotoPicker: () => void;
@@ -28,8 +30,10 @@ export const BusinessInfo: React.FC<{
   values,
   homePageData,
   businessId,
+  businessType,
   locations,
   onOpenEditProfile,
+  onOpenSocialMedia,
   openDescriptionModal,
   openAttributesModal,
   onOpenPhotoPicker,
@@ -65,9 +69,10 @@ export const BusinessInfo: React.FC<{
       attributes={values.attributes}
       socialMedia={values.socialMedia}
       locations={locations}
+      businessType={businessType}
       onOpenDescription={openDescriptionModal}
       onOpenAttributes={openAttributesModal}
-      onEmptySocialMedia={onOpenEditProfile}
+      onEmptySocialMedia={onOpenSocialMedia}
       titleActionSlot={
         // Solo mobile: en desktop la acción vive en ProfileActionsRow.
         isMobile ? (

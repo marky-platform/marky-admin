@@ -76,6 +76,7 @@ const Home = () => {
   const setFieldValueRef = useRef<(field: string, value: any) => void>(
     () => {},
   );
+  const profilePhotoRef = useRef<unknown>("");
 
   const {
     crop,
@@ -91,10 +92,25 @@ const Home = () => {
     handleZoomChange,
   } = useImageCropper((croppedImage) => {
     if (croppedImage) {
+      const previousPhoto = profilePhotoRef.current;
       setFieldValueRef.current("profilePhoto", croppedImage);
       const formData = new FormData();
       formData.append("profile_image", croppedImage);
-      updateProfileImage(formData);
+      updateProfileImage(formData, {
+        // La vista previa es inmediata, pero no debe quedar simulando un
+        // guardado exitoso cuando R2/API rechaza la carga.
+        onError: () => {
+          setFieldValueRef.current("profilePhoto", previousPhoto);
+        },
+        onSuccess: (data) => {
+          if (data.profile_image_display) {
+            setFieldValueRef.current(
+              "profilePhoto",
+              data.profile_image_display,
+            );
+          }
+        },
+      });
     }
   });
 
@@ -259,6 +275,7 @@ const Home = () => {
             >
               {({ values, setFieldValue }) => {
                 setFieldValueRef.current = setFieldValue;
+                profilePhotoRef.current = values.profilePhoto;
 
                 return (
                   <>
@@ -295,11 +312,18 @@ const Home = () => {
                         values={values}
                         homePageData={homePageData}
                         businessId={businessAccountInfo?.business_id}
+                        businessType={
+                          homePageData?.business_type ??
+                          businessAccountInfo?.business_type
+                        }
                         setFieldValue={setFieldValue}
                         locations={values.locations}
                         onOpenPhotoPicker={handleOpenPhotoPicker}
                         onOpenEditProfile={() =>
                           setOpenPresentationModal(true)
+                        }
+                        onOpenSocialMedia={() =>
+                          setOpenSocialMediaModal(true)
                         }
                         openDescriptionModal={() =>
                           setOpenDescriptionModal(true)

@@ -30,7 +30,9 @@ const PROFILE = {
   profile_image: "",
   description: "",
   categories: [],
-  locations: [{ id: 1, name: "Centro", address: "Av. Siempre Viva 1" }],
+  locations: [
+    { id: 1, name: "Centro", address: "https://maps.app.goo.gl/centro" },
+  ],
   headquarter_attributes: [],
   social_links: [
     { id: 1, platform: "whatsapp", url: "595981000000", label: "", order: 0 },
@@ -144,7 +146,13 @@ describe("BusinessProfilePanel shared with admin", () => {
           description=""
           attributes={[]}
           socialMedia={{ whatsapp: [{ id: 1, label: "", url: "595981000000" }] }}
-          locations={[{ id: 1, name: "Centro", address: "Av. 1" } as any]}
+          locations={[
+            {
+              id: 1,
+              name: "Centro",
+              address: "https://maps.app.goo.gl/centro",
+            } as any,
+          ]}
         />
       </ThemeProvider>,
     );

@@ -9,7 +9,7 @@ jest.mock("qrcode", () => ({
 }));
 jest.mock("../utils/utils", () => ({ ShowNotification: jest.fn() }));
 
-const url = `${window.location.origin}/dulce-momento?mk_source=public_link`;
+const url = `${window.location.origin}/dulce-momento`;
 const qrUrl = `${window.location.origin}/dulce-momento?mk_source=qr`;
 const mockedToDataURL = QRCode.toDataURL as unknown as jest.Mock;
 

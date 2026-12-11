@@ -1,7 +1,7 @@
 import { Box, Button, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/paths";
-import EmptyProductsImage from "../../../assets/images/producto_sin_imagenes.png";
+import EmptyProductsImage from "../../../assets/images/empty-products-transparent.png";
 
 interface EmptyProductsProps {
   businessName?: string;
@@ -27,23 +27,63 @@ const EmptyProducts: React.FC<EmptyProductsProps> = ({
       gap={3}
       sx={{
         border: (theme) => `1px solid ${theme.palette.border.soft}`,
-        borderRadius: "13px",
+        borderRadius: "20px",
         px: 3,
-        py: 10,
+        pt: { xs: 10, md: 15 },
+        pb: { xs: 10, md: 22.5 },
+        bgcolor: "surface.main",
       }}
     >
-      <img
+      {/* El PNG de Figma es transparente y usa trazos casi negros. En modo
+          oscuro se aclaran esos píxeles conservando el alfa y los detalles,
+          para que la mano no desaparezca contra la tarjeta azul. */}
+      <svg
+        aria-hidden="true"
+        width="0"
+        height="0"
+        style={{ position: "absolute" }}
+      >
+        <filter
+          id="empty-products-dark-contrast"
+          colorInterpolationFilters="sRGB"
+        >
+          <feColorMatrix
+            type="matrix"
+            values="0.22 0 0 0 0.72  0 0.22 0 0 0.72  0 0 0.22 0 0.72  0 0 0 1 0"
+          />
+        </filter>
+      </svg>
+      <Box
+        component="img"
         src={EmptyProductsImage}
-        alt="Tu catálogo comienza aquí"
-        style={{ maxWidth: 273, width: "100%" }}
+        // Decorativa: el título de abajo ya dice lo mismo.
+        alt=""
+        sx={(theme) => ({
+          display: "block",
+          maxWidth: 201,
+          width: "100%",
+          ...theme.applyStyles("dark", {
+            filter: "url(#empty-products-dark-contrast)",
+          }),
+        })}
       />
       <Box display="flex" flexDirection="column" gap={1}>
-        <Typography sx={{ fontSize: 16, fontWeight: 500, color: "text.heading" }}>
+        <Typography
+          sx={{
+            fontSize: 24,
+            lineHeight: "32px",
+            fontWeight: 700,
+            color: "text.heading",
+            maxWidth: 448,
+          }}
+        >
           {businessName
             ? `${businessName}, tu catálogo comienza aquí`
             : "Tu catálogo comienza aquí"}
         </Typography>
-        <Typography sx={{ fontSize: 14, color: "text.disabled" }}>
+        <Typography
+          sx={{ fontSize: 16, lineHeight: "22px", fontWeight: 500, color: "text.disabled" }}
+        >
           Agrega tu primer producto para empezar a mostrar tu propuesta
           gastronómica.
         </Typography>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Avatar, SxProps, Theme } from "@mui/material";
 import { useThemeAssets } from "../../../themes/useThemeAssets";
 
@@ -23,9 +23,21 @@ const BusinessAvatar: React.FC<BusinessAvatarProps> = ({ photo, size, sx }) => {
   const isBackendDefaultPhoto =
     typeof photo === "string" &&
     photo.includes("business_profiles/default.png");
+  // La URL temporal de un File se crea y se revoca dentro del mismo efecto,
+  // así un doble montaje (StrictMode) nunca deja una URL ya revocada.
+  const [fileSrc, setFileSrc] = useState<string>();
+  useEffect(() => {
+    if (!(photo instanceof File)) {
+      setFileSrc(undefined);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(photo);
+    setFileSrc(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [photo]);
   const photoSrc =
     photo instanceof File
-      ? URL.createObjectURL(photo)
+      ? fileSrc
       : !isBackendDefaultPhoto && photo
         ? (photo as string)
         : undefined;

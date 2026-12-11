@@ -16,6 +16,7 @@ jest.mock("../../hooks/usePublicBusinessProfile", () => ({
       social_links: [],
       locations: [],
       headquarter_attributes: [],
+      business_type: "entrepreneur",
     },
     isLoading: false,
     error: null,
@@ -59,6 +60,12 @@ const cssRulesFor = (element: HTMLElement) =>
     .join("\n");
 
 describe("PublicBusinessProfilePage", () => {
+  it("labels an entrepreneur profile as Emprendedor", () => {
+    renderPage();
+
+    expect(screen.getByText("Emprendedor")).toBeInTheDocument();
+  });
+
   it("is read-only and never touches authenticated notification data", () => {
     renderPage();
 

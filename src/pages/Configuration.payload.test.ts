@@ -7,10 +7,23 @@ import { buildBusinessProfilePayload } from "./Configuration.payload";
 describe("buildBusinessProfilePayload (Configuration Step 3 exchange rate)", () => {
   const baseValues = {
     business_id: "mi-negocio",
+    business_type: "entrepreneur",
     categories: [{ id: 1 }],
     city: [{ id: 5 }],
     primary_currency: [{ id: 10 }],
   };
+
+  it("includes the business type selected during onboarding", () => {
+    const payload = buildBusinessProfilePayload({
+      ...baseValues,
+      enable_exchange_rate: false,
+      secondary_currency: [],
+      exchange_rate: "",
+      is_primary_to_secondary: true,
+    });
+
+    expect(payload).toHaveProperty("business_type", "entrepreneur");
+  });
 
   it("keeps the decimal point for a rate with decimals", () => {
     const payload = buildBusinessProfilePayload({

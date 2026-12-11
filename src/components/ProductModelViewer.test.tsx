@@ -51,14 +51,14 @@ describe("ProductModelViewer", () => {
     viewer.activateAR = activateAR;
 
     expect(
-      screen.queryByRole("button", { name: "Ver en tu espacio" }),
+      screen.queryByRole("button", { name: "Ver sobre tu mesa" }),
     ).not.toBeInTheDocument();
 
     viewer.canActivateAR = true;
     act(() => {
       viewer.dispatchEvent(new Event("load"));
     });
-    screen.getByRole("button", { name: "Ver en tu espacio" }).click();
+    screen.getByRole("button", { name: "Ver sobre tu mesa" }).click();
     expect(activateAR).toHaveBeenCalled();
   });
 
@@ -71,7 +71,7 @@ describe("ProductModelViewer", () => {
       viewer.dispatchEvent(new Event("load"));
     });
     expect(
-      screen.queryByRole("button", { name: "Ver en tu espacio" }),
+      screen.queryByRole("button", { name: "Ver sobre tu mesa" }),
     ).not.toBeInTheDocument();
   });
 

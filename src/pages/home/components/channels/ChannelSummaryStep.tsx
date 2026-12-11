@@ -2,7 +2,7 @@ import { Box, IconButton, Typography } from "@mui/material";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { getIn, useFormikContext } from "formik";
 import React from "react";
-import { ChannelKey } from "../../../../types/channel";
+import { ChannelEntry, ChannelKey } from "../../../../types/channel";
 import { CHANNEL_META } from "./channels.constants";
 import { ChannelsFormValues } from "./ChannelWizardModal";
 import { clickableProps } from "../../../../utils/a11y";
@@ -50,6 +50,14 @@ const ChannelSummaryStep: React.FC<ChannelSummaryStepProps> = ({
           const singleValueText = filled[0]
             ? `${meta.urlPrefix ? "@" : ""}${filled[0].url}`
             : "Configurar";
+
+          const displayMultiValue = (entry: ChannelEntry) => {
+            if (chan === "whatsapp") return `+${entry.url.replace(/\D/g, "")}`;
+            return entry.url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+          };
+          // Una entrada sin nombre no deja la columna izquierda vacía.
+          const displayMultiLabel = (entry: ChannelEntry) =>
+            entry.label?.trim() || "Sin nombre";
 
           const iconBox = (
             <Box
@@ -114,14 +122,39 @@ const ChannelSummaryStep: React.FC<ChannelSummaryStepProps> = ({
                       {filled.length}/{meta.maxEntries} añadidos
                     </Typography>
                   </Box>
-                  <Typography
-                    variant="body2"
-                    fontWeight={700}
-                    color="primary"
-                    mt={2}
-                  >
-                    Configurar
-                  </Typography>
+                  {filled.length === 0 ? (
+                    <Typography
+                      variant="body2"
+                      fontWeight={700}
+                      color="primary"
+                      mt={2}
+                    >
+                      Configurar
+                    </Typography>
+                  ) : (
+                    <Box display="flex" flexDirection="column" gap={1} mt={1}>
+                      {filled.map((entry: ChannelEntry, index: number) => (
+                        <Box
+                          key={entry.id ?? `${entry.label}-${index}`}
+                          display="grid"
+                          gridTemplateColumns="minmax(0, 1fr) minmax(0, 1.25fr)"
+                          gap={2}
+                        >
+                          <Typography variant="body2" noWrap>
+                            {displayMultiLabel(entry)}
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            fontWeight={700}
+                            textAlign="right"
+                            noWrap
+                          >
+                            {displayMultiValue(entry)}
+                          </Typography>
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
                 </Box>
               ) : (
                 <Box
