@@ -30,6 +30,22 @@ const renderEmpty = (onCreateCategory?: () => void, notice?: string) =>
   );
 
 describe("EmptyProducts", () => {
+  it("treats the illustration as decorative (the heading carries the text)", () => {
+    renderEmpty(jest.fn());
+
+    // alt="": los lectores de pantalla la omiten y no repiten el título.
+    expect(screen.getByAltText("")).toHaveAttribute(
+      "src",
+      "empty-products-transparent.png",
+    );
+    expect(
+      screen.queryByRole("img", { name: /catálogo/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Mi Negocio, tu catálogo comienza aquí"),
+    ).toBeInTheDocument();
+  });
+
   it("offers both prototype actions", () => {
     renderEmpty(jest.fn());
 

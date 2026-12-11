@@ -7,6 +7,7 @@ import emailVerificationIllustration from "../assets/images/email-verification-i
 import AuthAside from "../components/AuthAside";
 import AuthLayout from "../components/AuthLayout";
 import Link from "../components/Link";
+import ThemeIllustration from "../components/ThemeIllustration";
 import VerificationCodeInput from "../components/VerificationCodeInput";
 import { ROUTES } from "../routes/paths";
 import { resendVerification, verifyEmail } from "../services/authService";
@@ -72,8 +73,7 @@ const EmailVerification: React.FC = () => {
           highlight="es lo más importante."
           supportText="Verifica tu correo electrónico y podrás iniciar sesión para acceder a tu cuenta comercial."
           image={
-            <Box
-              component="img"
+            <ThemeIllustration
               src={emailVerificationIllustration}
               alt=""
               sx={{ width: "100%", maxWidth: 300 }}

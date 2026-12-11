@@ -5,6 +5,7 @@ const baseURL = `${process.env.REACT_APP_API_URL}/business`;
 
 export interface BusinessProfile {
   business_id: string;
+  business_type: "commercial" | "entrepreneur";
   categories: number[];
   city: number | null;
   primary_currency: number;
@@ -136,6 +137,7 @@ export interface HomePageData {
   profile_image: string;
   headquarter_attributes: { id: number; name: string }[] | null;
   locations: BusinessLocation[];
+  business_type?: "commercial" | "entrepreneur";
 }
 
 // GET: Fetch home page data
@@ -217,7 +219,7 @@ export const updateBusiness = async (
 
 export const updateProfileImage = async (
   image: FormData,
-): Promise<{ profile_image: string }> => {
+): Promise<{ profile_image_display: string }> => {
   const response = await api.patch(`${baseURL}/profile-image/`, image, {
     headers: {
       "Content-Type": "multipart/form-data",

@@ -17,7 +17,11 @@ const mockMobile = (isMobile: boolean) => {
   }));
 };
 
-const renderInfo = (onOpenEditProfile: jest.Mock) => {
+const renderInfo = (
+  onOpenEditProfile: jest.Mock,
+  onOpenSocialMedia = jest.fn(),
+  businessType?: string,
+) => {
   render(
     <ThemeProvider theme={lightTheme}>
       <MemoryRouter>
@@ -26,6 +30,8 @@ const renderInfo = (onOpenEditProfile: jest.Mock) => {
           setFieldValue={jest.fn()}
           locations={[]}
           onOpenEditProfile={onOpenEditProfile}
+          onOpenSocialMedia={onOpenSocialMedia}
+          businessType={businessType}
           openDescriptionModal={jest.fn()}
           openAttributesModal={jest.fn()}
           onOpenPhotoPicker={jest.fn()}
@@ -59,5 +65,22 @@ describe("BusinessInfo profile identity", () => {
       screen.queryByRole("button", { name: "Editar perfil" }),
     ).not.toBeInTheDocument();
     expect(screen.getByText("Editar Perfil")).toBeInTheDocument();
+  });
+
+  it("shows the entrepreneur type saved during onboarding", () => {
+    mockMobile(false);
+    renderInfo(jest.fn(), jest.fn(), "entrepreneur");
+
+    expect(screen.getByText("Emprendedor")).toBeInTheDocument();
+    expect(screen.queryByText("Negocio")).not.toBeInTheDocument();
+  });
+
+  it("opens Canales directly from the empty channels CTA", () => {
+    mockMobile(false);
+    const onChannels = jest.fn();
+    renderInfo(jest.fn(), onChannels);
+
+    fireEvent.click(screen.getByText("Agrega tus canales"));
+    expect(onChannels).toHaveBeenCalledTimes(1);
   });
 });

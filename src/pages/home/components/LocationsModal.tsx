@@ -21,10 +21,14 @@ import XButton from "../../../components/XButton";
 import InsetSurface from "../../../themes/InsetSurface";
 import BackButton from "../../../components/BackButton";
 import { clickableProps } from "../../../utils/a11y";
+import {
+  isValidLocationUrl,
+  LOCATION_URL_MAX_LENGTH,
+} from "../../../utils/externalLinks";
 
 const MAX_LOCATIONS = 4;
 const NAME_MAX_LENGTH = 60;
-const ADDRESS_MAX_LENGTH = 255;
+const ADDRESS_MAX_LENGTH = LOCATION_URL_MAX_LENGTH;
 
 export interface LocationEntryValue {
   id?: number;
@@ -44,8 +48,13 @@ const validationSchema = Yup.object({
           .max(NAME_MAX_LENGTH, `El nombre no puede superar los ${NAME_MAX_LENGTH} caracteres`)
           .required("El nombre es obligatorio"),
         address: Yup.string()
-          .max(ADDRESS_MAX_LENGTH, `La dirección no puede superar los ${ADDRESS_MAX_LENGTH} caracteres`)
-          .required("La dirección es obligatoria"),
+          .max(ADDRESS_MAX_LENGTH, `El enlace no puede superar los ${ADDRESS_MAX_LENGTH} caracteres`)
+          .test(
+            "location-url",
+            "Ingresa un enlace válido que empiece con https://",
+            (value) => !value || isValidLocationUrl(value.trim()),
+          )
+          .required("El enlace es obligatorio"),
       }),
     )
     .max(MAX_LOCATIONS, `Puedes agregar como máximo ${MAX_LOCATIONS} ubicaciones`),
@@ -105,8 +114,8 @@ const LocationEntryRow: React.FC<LocationEntryRowProps> = ({
       <Box sx={{ display: "flex", gap: 2 }}>
         <Box flex={1} minWidth={0}>
           <Input
-            label="Dirección"
-            placeholder="Ej. Av. Mcal. López 1234"
+            label="Enlace de ubicación"
+            placeholder="https://maps.app.goo.gl/..."
             name={addressFieldName}
             value={entry.address}
             onChange={(e) => setFieldValue(addressFieldName, e.target.value)}
@@ -237,8 +246,9 @@ const LocationsModal = ({
                   variant="body2"
                   sx={{ mb: 4, color: "grey.900" }}
                 >
-                  Añade tus direcciones más importantes: locales, sucursales o
-                  zonas donde opera tu negocio.
+                  Añade tus ubicaciones pegando el enlace (por ejemplo, de
+                  Google Maps) de cada local, sucursal o zona donde opera tu
+                  negocio.
                 </Typography>
 
                 <FieldArray name="locations">

@@ -6,7 +6,21 @@ export const openExternalUrl = (url: string): void => {
   window.open(url, "_blank", "noopener,noreferrer");
 };
 
-// Arma un enlace de búsqueda de Google Maps a partir de una dirección libre
-// (esta feature no maneja lat/lng, solo texto).
-export const buildLocationMapsUrl = (address: string): string =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+// Mismo tope que `Branch.address` en el backend.
+export const LOCATION_URL_MAX_LENGTH = 2048;
+
+/**
+ * Una ubicación es cualquier enlace HTTPS válido (Google Maps de cualquier
+ * país, Apple Maps, Waze…). Solo HTTPS: descarta `javascript:` y `http:`.
+ * Chequeo rápido para el formulario: el backend (`is_valid_location_url`)
+ * es la validación definitiva.
+ */
+export const isValidLocationUrl = (value: string): boolean => {
+  if (!value || value.length > LOCATION_URL_MAX_LENGTH) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:";
+  } catch {
+    return false;
+  }
+};

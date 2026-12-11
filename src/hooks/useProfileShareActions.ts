@@ -60,17 +60,15 @@ const share = async (url: string, businessName: string) => {
 };
 
 // Acciones de perfil compartidas (admin y público): compartir, copiar enlace y
-// descargar QR, sobre la URL pública canónica del negocio (enlace: mk_source=public_link,
-// QR: mk_source=qr).
+// descargar QR sobre la URL pública canónica del negocio. Compartir/copiar
+// entregan la URL limpia; el QR conserva su fuente analítica.
 const useProfileShareActions = ({
   businessId,
   businessName,
 }: UseProfileShareActionsParams): ProfileActionItem[] => {
-  // La fuente viaja en la URL (?mk_source=) para distinguir enlace público
-  // de QR en las visitas.
   const run =
     (
-      source: "public_link" | "qr",
+      source: "clean" | "qr",
       action: (url: string, id: string) => Promise<void>,
     ) =>
     () => {
@@ -79,7 +77,9 @@ const useProfileShareActions = ({
         return;
       }
       void action(
-        withSourceParam(getPublicBusinessUrl(businessId), source),
+        source === "qr"
+          ? withSourceParam(getPublicBusinessUrl(businessId), source)
+          : getPublicBusinessUrl(businessId),
         businessId,
       );
     };
@@ -88,12 +88,12 @@ const useProfileShareActions = ({
     {
       icon: ShareIcon,
       text: "Compartir perfil",
-      onClick: run("public_link", (url) => share(url, businessName || businessId || "")),
+      onClick: run("clean", (url) => share(url, businessName || businessId || "")),
     },
     {
       icon: ContentCopyIcon,
       text: "Copiar URL del perfil",
-      onClick: run("public_link", (url) => copyToClipboard(url)),
+      onClick: run("clean", (url) => copyToClipboard(url)),
     },
     {
       icon: QrCodeIcon,

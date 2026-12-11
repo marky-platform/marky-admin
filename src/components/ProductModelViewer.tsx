@@ -127,7 +127,7 @@ const ProductModelViewer: React.FC<ProductModelViewerProps> = ({
           onClick={() => viewerRef.current?.activateAR?.()}
           sx={{ position: "absolute", right: 16, bottom: 16, px: 3 }}
         >
-          Ver en tu espacio
+          Ver sobre tu mesa
         </Button>
       )}
 

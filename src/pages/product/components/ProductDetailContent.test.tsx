@@ -277,22 +277,17 @@ describe("ProductDetailContent information order", () => {
     }
   });
 
-  it("moves the details table up under the header only below md", () => {
+  it("keeps the description before details at every breakpoint", () => {
     renderContent(productWithEverything, { readOnly: true });
     const specs = screen.getByTestId("product-detail-specs");
     const rules = rulesFor(specs);
+    const description = screen.getByText("Una galleta rica");
 
-    // xs/sm: reordered right after the header (order -1, original 8px gap).
-    expect(rules.some((r) => /min-width:\s*0px[^}]*order:\s*-1/.test(r))).toBe(
-      true,
-    );
-    // md+: back to DOM order (after the description), no negative margin.
-    expect(rules.some((r) => /min-width:\s*900px[^}]*order:\s*0/.test(r))).toBe(
-      true,
-    );
     expect(
-      rules.some((r) => /min-width:\s*900px[^}]*margin-top:\s*0/.test(r)),
-    ).toBe(true);
+      description.compareDocumentPosition(specs) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(rules.some((r) => /order:\s*-1/.test(r))).toBe(false);
   });
   it("renders each detail as its own boxed cell, columns at md+ and rows below", () => {
     renderContent(productWithEverything, { readOnly: true });

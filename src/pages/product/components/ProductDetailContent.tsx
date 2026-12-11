@@ -79,19 +79,15 @@ const ProductDetailContent: React.FC<{
               gap: { xs: 4, md: 6 },
             }}
           >
-            {/* Orden de DOM = escritorio (descripción antes que detalles).
-                En xs/sm los detalles suben justo bajo el encabezado, como
-                antes, con `order` y el gap original de 8px. */}
+            {/* La descripción permanece inmediatamente debajo del encabezado
+                y la categoría tanto en mobile como en desktop. */}
             <ProductDetailHeader
               product={product}
               readOnly={readOnly}
               sx={{ order: -1, mb: { md: -2 } }}
             />
             <ProductDetailDescription product={product} />
-            <ProductDetailSpecs
-              product={product}
-              sx={{ order: { xs: -1, md: 0 }, mt: { xs: -2, md: 0 } }}
-            />
+            <ProductDetailSpecs product={product} />
             <ProductDetailIngredients product={product} />
             <ProductDetailPricing product={product} />
           </Box>

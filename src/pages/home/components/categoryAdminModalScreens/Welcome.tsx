@@ -1,5 +1,6 @@
 import { Box, Typography, Button } from "@mui/material";
 import CreateCategoriesEmptyImage from "../../../../assets/images/create-categories-empty.png";
+import ThemeIllustration from "../../../../components/ThemeIllustration";
 
 type ActiveScreen = "welcome" | "main" | "sort" | "createEdit" | "promotion";
 
@@ -17,8 +18,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ setActiveScreen }) => {
       gap={6.5}
       py={5.5}
     >
-      <Box
-        component="img"
+      <ThemeIllustration
         src={CreateCategoriesEmptyImage}
         alt="Crea tus categorías"
         sx={{ width: 272, height: 272 }}

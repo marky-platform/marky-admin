@@ -100,11 +100,11 @@ describe("SocialMediaInfo", () => {
   });
 
   it("opens a single location directly on Google Maps, with no popup", () => {
-    renderInfo({}, [{ id: 1, name: "Sede principal", address: "Av. Siempre Viva 123" }]);
+    renderInfo({}, [{ id: 1, name: "Sede principal", address: "https://maps.app.goo.gl/abc123" }]);
 
     fireEvent.click(screen.getByRole("button", { name: "Ubicaciones" }));
     expect(openSpy).toHaveBeenCalledWith(
-      "https://www.google.com/maps/search/?api=1&query=Av.%20Siempre%20Viva%20123",
+      "https://maps.app.goo.gl/abc123",
       "_blank",
       "noopener,noreferrer",
     );
@@ -113,8 +113,8 @@ describe("SocialMediaInfo", () => {
 
   it("opens the selector popup for 2+ locations, badge shows the count", () => {
     renderInfo({}, [
-      { id: 1, name: "Sede principal", address: "Av. Siempre Viva 123" },
-      { id: 2, name: "Sucursal Norte", address: "Calle Falsa 456" },
+      { id: 1, name: "Sede principal", address: "https://maps.app.goo.gl/abc123" },
+      { id: 2, name: "Sucursal Norte", address: "https://www.google.com/maps/place/Sucursal+Norte" },
     ]);
 
     expect(screen.getByText("2")).toBeInTheDocument();
@@ -125,9 +125,20 @@ describe("SocialMediaInfo", () => {
 
     fireEvent.click(screen.getByText("Sucursal Norte"));
     expect(openSpy).toHaveBeenCalledWith(
-      "https://www.google.com/maps/search/?api=1&query=Calle%20Falsa%20456",
+      "https://www.google.com/maps/place/Sucursal+Norte",
       "_blank",
       "noopener,noreferrer",
     );
+  });
+
+  it("does not expose a technical branch without a Google Maps URL", () => {
+    renderInfo({}, [
+      { id: 1, name: "Casa Matriz", address: "Dirección principal" },
+    ]);
+
+    expect(
+      screen.queryByRole("button", { name: "Ubicaciones" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Agrega tus canales")).toBeInTheDocument();
   });
 });

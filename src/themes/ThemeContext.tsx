@@ -89,6 +89,22 @@ export const CustomThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     defaultMode={DEFAULT_COLOR_MODE}
     modeStorageKey={COLOR_MODE_STORAGE_KEY}
   >
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      style={{ position: "absolute" }}
+    >
+      <filter
+        id="marky-dark-illustration-contrast"
+        colorInterpolationFilters="sRGB"
+      >
+        <feColorMatrix
+          type="matrix"
+          values="0.22 0 0 0 0.72  0 0.22 0 0 0.72  0 0 0.22 0 0.72  0 0 0 1 0"
+        />
+      </filter>
+    </svg>
     <ColorModeBridge>{children}</ColorModeBridge>
   </ThemeProvider>
 );

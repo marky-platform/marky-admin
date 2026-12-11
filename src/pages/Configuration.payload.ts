@@ -4,6 +4,9 @@ export const buildBusinessProfilePayload = (values: any) => {
 
   return {
     business_id: values.business_id,
+    // Sin este campo el backend aplica el default `commercial`, aunque el
+    // usuario haya elegido "Emprendedor" durante el onboarding.
+    business_type: values.business_type,
     categories: values.categories.map((cat: any) => cat.id),
     city: values.city[0].id,
     primary_currency: values.primary_currency[0].id,

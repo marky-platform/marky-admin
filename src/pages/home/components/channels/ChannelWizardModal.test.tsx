@@ -268,7 +268,11 @@ describe("ChannelWizardModal", () => {
     fireEvent.change(nameInput, { target: { value: "Pedidos" } });
     fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
 
-    // "Guardar" validates asynchronously before navigating back to the hub.
+    // "Guardar" valida y vuelve al hub, que ahora muestra nombre y número.
+    expect(await screen.findByText("Pedidos")).toBeInTheDocument();
+    expect(screen.getByText("+595922222222")).toBeInTheDocument();
+    expect(screen.queryByText("Configurar")).not.toBeInTheDocument();
+
     fireEvent.click(await screen.findByRole("button", { name: "Finalizar" }));
 
     await waitFor(() => {
