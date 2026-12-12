@@ -132,3 +132,29 @@ describe("AccountConfigurationPage modals", () => {
     }
   });
 });
+
+describe("AccountConfigurationPage preview card", () => {
+  afterEach(() => {
+    mockAccountInfo = {
+      email: "negocio@test.com",
+      phone_number: "+595981000111",
+    };
+  });
+
+  it("shows the saved business type instead of a hardcoded label", () => {
+    mockAccountInfo = { ...mockAccountInfo, business_type: "entrepreneur" };
+    renderPage();
+
+    // Resumen de "Tipo de negocio" + tarjeta de previsualización.
+    expect(screen.getAllByText("Emprendedor")).toHaveLength(2);
+    expect(screen.queryByText("Negocio")).not.toBeInTheDocument();
+  });
+
+  it("shows 'Negocio' in the preview for commercial businesses", () => {
+    mockAccountInfo = { ...mockAccountInfo, business_type: "commercial" };
+    renderPage();
+
+    expect(screen.getByText("Negocio")).toBeInTheDocument();
+    expect(screen.queryByText("Emprendedor")).not.toBeInTheDocument();
+  });
+});

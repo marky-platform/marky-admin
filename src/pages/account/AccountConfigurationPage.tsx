@@ -588,7 +588,9 @@ const AccountConfigurationPage: React.FC = () => {
                         sx={{ fontSize: 14, color: "primary.main" }}
                       />
                       <Typography sx={{ fontSize: 12, color: "primary.main" }}>
-                        Negocio
+                        {data?.business_type === "entrepreneur"
+                          ? "Emprendedor"
+                          : "Negocio"}
                       </Typography>
                     </Box>
                   </Paper>
