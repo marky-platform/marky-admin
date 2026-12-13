@@ -28,12 +28,10 @@ import ProfileActionsMenu from "../../components/ProfileActionsMenu";
 import useProfileShareActions from "../../hooks/useProfileShareActions";
 import PresentationModal from "./components/PresentationModal";
 import { ProductGrid } from "./components/productGrid";
+import type { Attribute } from "../../services/attributesService";
 import AnalyticsPulseWidget from "./components/analytics/AnalyticsPulseWidget";
 
-export interface Attribute {
-  id: number;
-  name: string;
-}
+export type { Attribute };
 
 const branchFormInitialValues = {
   business_name: "",
@@ -388,6 +386,10 @@ const Home = () => {
                         setShowBackButtonInModals(false);
                       }}
                       initialAttributes={values.attributes}
+                      businessType={
+                        homePageData?.business_type ??
+                        businessAccountInfo?.business_type
+                      }
                       onSubmit={(attributes) => {
                         const attributeIds = attributes.map((attr) => attr.id);
                         updateBusinessMutation({

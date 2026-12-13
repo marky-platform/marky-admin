@@ -8,18 +8,14 @@ import SocialMediaInfo from "../pages/home/components/SocialMediaInfo";
 import { LocationEntryValue } from "../pages/home/components/LocationsModal";
 import { ChannelsByKey } from "../types/channel";
 import type { AnalyticsActionType } from "../analytics/types";
-
-interface BusinessProfilePanelAttribute {
-  id: number;
-  name: string;
-}
+import type { Attribute } from "../services/attributesService";
 
 interface BusinessProfilePanelProps {
   name: string;
   categoriesText: string;
   photo: unknown;
   description: string;
-  attributes: BusinessProfilePanelAttribute[];
+  attributes: Attribute[];
   socialMedia: ChannelsByKey;
   locations: LocationEntryValue[];
   /** Tipo de cuenta persistido durante el onboarding. */

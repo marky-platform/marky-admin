@@ -17,6 +17,12 @@ export const useUpdateBusiness = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["homePageData"] });
     },
+    // Un rechazo puede deberse a un catálogo desactualizado: se vuelve a pedir
+    // junto con lo guardado, que además revierte la vista optimista.
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: ["attributes"] });
+      queryClient.invalidateQueries({ queryKey: ["homePageData"] });
+    },
   });
 };
 

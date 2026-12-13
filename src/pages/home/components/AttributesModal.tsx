@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Formik, Form } from "formik";
 import {
   Dialog,
@@ -9,10 +9,11 @@ import {
   FormControlLabel,
   Switch,
   Box,
+  Typography,
+  CircularProgress,
   useMediaQuery,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import * as Yup from "yup";
 import CancelButton from "../../../components/CancelButton";
 import { Attribute } from "..";
 import XButton from "../../../components/XButton";
@@ -25,18 +26,35 @@ interface AttributesModalProps {
   onBack?: () => void;
   onClose: () => void;
   initialAttributes: Attribute[];
+  businessType?: string;
   onSubmit: (attributes: Attribute[]) => void;
 }
+
+export const MAX_ATTRIBUTES = 6;
 
 const AttributesModal: React.FC<AttributesModalProps> = ({
   open,
   onBack,
   onClose,
   initialAttributes,
+  businessType,
   onSubmit,
 }) => {
-  const { data: attributesData } = useAttributes(open);
-  const attributes = attributesData?.results || [];
+  const { data: attributesData, isError } = useAttributes(open, businessType);
+  const attributes = useMemo(
+    () => attributesData?.results ?? [],
+    [attributesData],
+  );
+  // Solo se parte de lo que está en el catálogo actual: así no quedan
+  // selecciones invisibles ni se envían ids que el backend rechazaría.
+  const initialValues = useMemo(() => {
+    const saved = new Set(initialAttributes.map((attr) => attr.id));
+    return {
+      selectedIds: attributes
+        .filter((attr) => saved.has(attr.id))
+        .map((attr) => attr.id),
+    };
+  }, [attributes, initialAttributes]);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
@@ -63,7 +81,7 @@ const AttributesModal: React.FC<AttributesModalProps> = ({
               <BackButton onClick={onBack} sx={{ marginLeft: 2 }} />
             </Box>
           )}
-          <DialogTitle>Atributos de la sucursal</DialogTitle>
+          <DialogTitle>Atributos</DialogTitle>
         </Box>
         <Box display={"flex"} sx={{ paddingY: 3 }}>
           <XButton
@@ -81,15 +99,16 @@ const AttributesModal: React.FC<AttributesModalProps> = ({
       </Box>
 
       <Formik
-        initialValues={{ attributes: initialAttributes }}
-        // Si se desea, se puede agregar validación con Yup aquí.
-        validationSchema={Yup.object({})}
-        onSubmit={(values) => {
-          onSubmit(values.attributes);
+        initialValues={initialValues}
+        enableReinitialize
+        onSubmit={({ selectedIds }) => {
+          onSubmit(attributes.filter((attr) => selectedIds.includes(attr.id)));
           onClose();
         }}
       >
-        {({ values, setFieldValue, isValid, dirty }) => (
+        {({ values, setFieldValue, dirty }) => {
+          const limitReached = values.selectedIds.length >= MAX_ATTRIBUTES;
+          return (
           <Form
             style={
               isMobile
@@ -104,54 +123,68 @@ const AttributesModal: React.FC<AttributesModalProps> = ({
                   : { maxHeight: "80vh" }
               }
             >
-              <Box
-                sx={{
-                  display: "grid",
-                  gridAutoFlow: "column", // Llenar las columnas en vertical
-                  gridTemplateRows: "repeat(5, auto)", // Cada columna tendrá 5 filas
-                  gap: 2,
-                }}
-              >
-                {attributes.map((attr) => {
-                  // Verifica si el atributo ya está en el array
-                  const isChecked = values.attributes.some(
-                    (a: any) => a.id === attr.id
-                  );
-                  return (
-                    <FormControlLabel
-                      key={attr.id}
-                      control={
-                        <Switch
-                          name="attributes"
-                          checked={isChecked}
-                          onChange={(event) => {
-                            const attributeObject = {
-                              id: attr.id,
-                              name: attr.name,
-                            };
-                            if (event.target.checked) {
-                              // Agrega el objeto atributo al array
-                              setFieldValue("attributes", [
-                                ...values.attributes,
-                                attributeObject,
-                              ]);
-                            } else {
-                              // Remueve el objeto atributo del array
-                              setFieldValue(
-                                "attributes",
-                                values.attributes.filter(
-                                  (a: any) => a.id !== attr.id
-                                )
-                              );
-                            }
-                          }}
+              <Typography variant="body2" sx={{ color: "text.secondary", mt: 4 }}>
+                Elige hasta {MAX_ATTRIBUTES} atributos. Prioriza los que más
+                ayudan a tus clientes a decidir.
+              </Typography>
+              {isError ? (
+                <Typography role="alert" variant="body2" sx={{ color: "error.main", mt: 3 }}>
+                  No pudimos cargar los atributos. Cierra e inténtalo de nuevo.
+                </Typography>
+              ) : !attributesData ? (
+                <Box display="flex" justifyContent="center" py={4}>
+                  <CircularProgress size={32} aria-label="Cargando atributos" />
+                </Box>
+              ) : (
+                <>
+                  <Typography
+                    role="status"
+                    variant="body2"
+                    sx={{ fontWeight: 700, mt: 2, mb: 3 }}
+                  >
+                    {values.selectedIds.length}/{MAX_ATTRIBUTES} seleccionados
+                  </Typography>
+                  <Box
+                    sx={{
+                      display: "grid",
+                      gridAutoFlow: "column", // Llenar las columnas en vertical
+                      gridTemplateRows: "repeat(5, auto)", // Cada columna tendrá 5 filas
+                      gap: 2,
+                    }}
+                  >
+                    {attributes.map((attr) => {
+                      const isChecked = values.selectedIds.includes(attr.id);
+                      return (
+                        <FormControlLabel
+                          key={attr.id}
+                          control={
+                            <Switch
+                              checked={isChecked}
+                              // Al llegar al tope solo se pueden apagar.
+                              disabled={!isChecked && limitReached}
+                              onChange={(event) => {
+                                // Se mantiene el orden del catálogo, así volver
+                                // a la selección original no marca cambios.
+                                setFieldValue(
+                                  "selectedIds",
+                                  attributes
+                                    .map((item) => item.id)
+                                    .filter((id) =>
+                                      id === attr.id
+                                        ? event.target.checked
+                                        : values.selectedIds.includes(id),
+                                    ),
+                                );
+                              }}
+                            />
+                          }
+                          label={attr.name}
                         />
-                      }
-                      label={attr.name}
-                    />
-                  );
-                })}
-              </Box>
+                      );
+                    })}
+                  </Box>
+                </>
+              )}
             </DialogContent>
 
             <DialogActions
@@ -168,7 +201,7 @@ const AttributesModal: React.FC<AttributesModalProps> = ({
                 Cancelar
               </CancelButton>
               <Button
-                disabled={!isValid || !dirty}
+                disabled={!dirty}
                 sx={{ paddingX: 4 }}
                 type="submit"
                 variant="contained"
@@ -178,7 +211,8 @@ const AttributesModal: React.FC<AttributesModalProps> = ({
               </Button>
             </DialogActions>
           </Form>
-        )}
+          );
+        }}
       </Formik>
       </InsetSurface>
     </Dialog>

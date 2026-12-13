@@ -2,7 +2,7 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
 import { Attribute } from "..";
-import { BUSINESS_ATTRIBUTE_ICON_MAP } from "../../../utils/businessAttributeIcons";
+import { getBusinessAttributeIcon } from "../../../utils/businessAttributeIcons";
 import { clickableProps } from "../../../utils/a11y";
 
 interface AttributesInfoProps {
@@ -16,7 +16,7 @@ const AttributesInfo: React.FC<AttributesInfoProps> = ({
   onOpen,
   readOnly = false,
 }) => {
-  const isEmpty = !attributes || Object.keys(attributes).length === 0;
+  const isEmpty = !attributes || attributes.length === 0;
   if (isEmpty && readOnly) return null;
   return (
     <Box {...(readOnly ? {} : clickableProps)}
@@ -52,8 +52,8 @@ const AttributesInfo: React.FC<AttributesInfoProps> = ({
             rowGap: 2,
           }}
         >
-          {attributes.map((attr: any) => {
-            const Icon = BUSINESS_ATTRIBUTE_ICON_MAP[attr.name];
+          {attributes.map((attr) => {
+            const Icon = getBusinessAttributeIcon(attr.icon_key);
             return (
               <Box
                 key={attr.id}
@@ -62,9 +62,7 @@ const AttributesInfo: React.FC<AttributesInfoProps> = ({
                 gap={1}
                 sx={{ flexShrink: 0 }}
               >
-                {Icon && (
-                  <Icon sx={{ fontSize: 18, color: "text.body", flexShrink: 0 }} />
-                )}
+                <Icon sx={{ fontSize: 18, color: "text.body", flexShrink: 0 }} />
                 <Typography
                   sx={{
                     fontSize: 12,
