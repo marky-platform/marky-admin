@@ -21,6 +21,7 @@ import ImageCropModal from "../../../components/ImageCropModal";
 import { useImageCropper } from "../../../hooks/useImageCropper";
 import { Product } from "../../../types/product";
 import { validateMedia } from "../../../utils/mediaValidation";
+import { getVideoCodecError } from "../../../utils/videoCodec";
 import { ShowNotification } from "../../../utils/utils";
 import MediaTile from "./MediaTile";
 
@@ -64,17 +65,28 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
     }
   });
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
     try {
-      const files = event.target.files;
+      const files = input.files;
       if (!files) return;
 
       const newMedia = Array.from(files);
+      // Se limpia ya para poder reintentar con el mismo archivo tras un rechazo.
+      input.value = "";
       const activeMedia = media.filter((m) => !m._delete);
       const validationError = validateMedia(newMedia, activeMedia);
       if (validationError) {
         ShowNotification({ message: validationError, type: "error" });
         return;
+      }
+
+      for (const file of newMedia) {
+        const codecError = await getVideoCodecError(file);
+        if (codecError) {
+          ShowNotification({ message: codecError, type: "error" });
+          return;
+        }
       }
 
       const newItems = newMedia.map((file, index) => ({
@@ -88,10 +100,6 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
       }));
 
       setFieldValue("media", [...media, ...newItems]);
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
     } catch (error) {
       console.error("Error en handleFileChange:", error);
       ShowNotification({
@@ -209,6 +217,8 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
       </Box>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
         Agrega hasta 3 imágenes y 1 video para presentar mejor tu producto.
+        El video debe ser MP4 o MOV en H.264 (en iPhone: Ajustes &gt; Cámara &gt;
+        Formatos &gt; «Más compatible»).
       </Typography>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext
