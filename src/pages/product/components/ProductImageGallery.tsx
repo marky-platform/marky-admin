@@ -39,6 +39,10 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
 }) => {
   const { values, setFieldValue } = useFormikContext<Product>();
   const { media = [] } = values;
+  // Última lista conocida: handleFileChange espera el análisis del códec y no
+  // debe pisar cambios hechos mientras tanto (borrar, reordenar, otra selección).
+  const mediaRef = React.useRef<any[]>(media);
+  mediaRef.current = media;
   const [activeMediaId, setActiveMediaId] = React.useState<string | number | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const sensors = useSensors(
@@ -89,6 +93,17 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
         }
       }
 
+      // Revalidar contra la lista actual: pudo cambiar durante el await.
+      const currentMedia = mediaRef.current;
+      const currentError = validateMedia(
+        newMedia,
+        currentMedia.filter((m) => !m._delete),
+      );
+      if (currentError) {
+        ShowNotification({ message: currentError, type: "error" });
+        return;
+      }
+
       const newItems = newMedia.map((file, index) => ({
         id: Date.now() + index,
         file: file,
@@ -99,7 +114,10 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
         isNew: true,
       }));
 
-      setFieldValue("media", [...media, ...newItems]);
+      const nextMedia = [...currentMedia, ...newItems];
+      // Se actualiza ya, sin esperar el re-render, por si hay otra selección en curso.
+      mediaRef.current = nextMedia;
+      setFieldValue("media", nextMedia);
     } catch (error) {
       console.error("Error en handleFileChange:", error);
       ShowNotification({
@@ -205,6 +223,7 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
         type="file"
         multiple
         accept="image/*,video/*"
+        data-testid="product-media-input"
         ref={fileInputRef}
         onChange={handleFileChange}
         style={{ display: "none" }}
