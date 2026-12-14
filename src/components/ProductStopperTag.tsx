@@ -20,6 +20,7 @@ const ProductStopperTag: React.FC<ProductStopperTagProps> = ({ stopper }) => {
     <Box
       sx={{
         width: "fit-content",
+        whiteSpace: "nowrap",
         backgroundColor: bg,
         color,
         fontWeight: 500,

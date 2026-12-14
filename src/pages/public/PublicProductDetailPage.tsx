@@ -1,7 +1,7 @@
-import { Box, Typography } from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { Box, ButtonBase, Typography } from "@mui/material";
 import React, { useEffect, useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import BackButton from "../../components/BackButton";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import usePublicProductBySlug from "../../hooks/usePublicProductBySlug";
 import { Product } from "../../types/product";
@@ -95,14 +95,35 @@ export const PublicProductDetailView: React.FC<PublicProductDetailViewProps> = (
           width: "100%",
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 3, mb: 3 }}>
-          <BackButton onClick={() => navigate(`/${businessId}`)} />
-          <Typography variant="h4" fontWeight={500} color="text.primary">
+        {/* Toda la fila (flecha + texto) vuelve a la página del comercio. */}
+        <ButtonBase
+          role="link"
+          onClick={() => navigate(`/${businessId}`)}
+          sx={{
+            display: "flex",
+            width: "fit-content",
+            maxWidth: "100%",
+            textAlign: "left",
+            gap: 3,
+            mb: 3,
+            p: 2,
+            ml: -2,
+            borderRadius: 1,
+            "&:hover, &.Mui-focusVisible": { bgcolor: "grey.300" },
+          }}
+        >
+          <ArrowBackIcon sx={{ color: "text.black" }} />
+          <Typography
+            component="span"
+            variant="h4"
+            fontWeight={500}
+            color="text.primary"
+          >
             {profile?.business_name
               ? `Volver a ${profile.business_name}`
               : "Volver"}
           </Typography>
-        </Box>
+        </ButtonBase>
         <ProductDetailContent
           product={product}
           readOnly

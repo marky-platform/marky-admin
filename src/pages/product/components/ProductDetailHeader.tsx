@@ -1,9 +1,10 @@
 import { Box, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
-import React from "react";
+import React, { useState } from "react";
 import { Product } from "../../../types/product";
 import ProductStopperTag from "../../../components/ProductStopperTag";
 import ProductActionsMenu from "../../../components/ProductActionsMenu";
+import DeleteProductDialog from "../../../components/DeleteProductDialog";
 
 // Disponibilidad, nombre + acciones, stopper y categoría.
 const ProductDetailHeader: React.FC<{
@@ -12,6 +13,7 @@ const ProductDetailHeader: React.FC<{
   sx?: SxProps<Theme>;
 }> = ({ product, readOnly = false, sx }) => {
   const isAvailable = product.is_available ?? product.is_active ?? true;
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
 
   return (
     <Box sx={sx}>
@@ -47,14 +49,27 @@ const ProductDetailHeader: React.FC<{
           {product.name}
         </Typography>
         {!readOnly && (
-          <ProductActionsMenu
-            product={product}
-            triggerSx={{
-              backgroundColor: "grey.400",
-              borderRadius: 1.5,
-              p: 2,
-            }}
-          />
+          <>
+            <ProductActionsMenu
+              product={product}
+              onDeleteClick={() => setOpenDeleteDialog(true)}
+              triggerSx={{
+                backgroundColor: "grey.400",
+                borderRadius: 1.5,
+                p: 2,
+              }}
+            />
+            <DeleteProductDialog
+              open={openDeleteDialog}
+              productId={product.id}
+              image={
+                product.media?.find(
+                  (m) => m.media_type === "image" && typeof m.file === "string",
+                )?.file as string | undefined
+              }
+              onClose={() => setOpenDeleteDialog(false)}
+            />
+          </>
         )}
       </Box>
 

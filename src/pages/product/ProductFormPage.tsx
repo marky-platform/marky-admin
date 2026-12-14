@@ -48,6 +48,7 @@ import {
   presentationToForm,
   stripProductExtrasKeys,
 } from "../../utils/productExtras";
+import { ctaSchemaFields } from "../../utils/ctaSchema";
 import { ShowNotification } from "../../utils/utils";
 import CategoryAdminModal from "../home/components/CategoryAdminModal";
 import CompleteYourProductList from "./components/CompleteYourProductList";
@@ -56,7 +57,7 @@ import HighlightSection from "./components/HighlightSection";
 import PreviewPanel from "./components/PreviewPanel";
 import ProductFormHeader from "./components/ProductFormHeader";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
-import ReportProblemIcon from "@mui/icons-material/ReportProblem";
+import DeleteProductDialog from "../../components/DeleteProductDialog";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import SectionErrorBoundary from "../../components/SectionErrorBoundary";
 import {
@@ -64,7 +65,6 @@ import {
   sectionHasError,
 } from "./components/sectionNavState";
 import SectionsNav from "./components/SectionsNav";
-import useDeleteProduct from "../../hooks/useDeleteProduct";
 import ProductSection from "./components/ProductSection";
 import SubmitSection from "./components/SubmitSection";
 import VariationsSection from "./components/VariationsSection";
@@ -125,38 +125,7 @@ const buildValidationSchema = (
     // assign one from the "Producto" tab.
     category: Yup.number().nullable(),
     presentationForm: buildPresentationSchema(),
-    ctaEnabled: Yup.boolean(),
-    ctaType: Yup.string().when("ctaEnabled", {
-      is: true,
-      then: (schema) =>
-        schema
-          .oneOf(["whatsapp", "external_link"], "Selecciona el destino del CTA")
-          .required("Selecciona el destino del CTA"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-    ctaLabel: Yup.string().when("ctaEnabled", {
-      is: true,
-      then: (schema) => schema.required("Selecciona el texto del botón"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-    ctaDestination: Yup.string().when(["ctaEnabled", "ctaType"], {
-      is: (enabled: boolean, type: string) =>
-        enabled && type === "external_link",
-      then: (schema) =>
-        schema
-          .matches(
-            /^https?:\/\/[^\s]+$/i,
-            "Ingresa una URL válida que comience con http:// o https://",
-          )
-          .required("Ingresa la URL de destino"),
-      otherwise: (schema) =>
-        schema.when("ctaEnabled", {
-          is: true,
-          then: (requiredSchema) =>
-            requiredSchema.required("Selecciona un número de WhatsApp"),
-          otherwise: (optionalSchema) => optionalSchema.notRequired(),
-        }),
-    }),
+    ...ctaSchemaFields,
     model3d: Yup.mixed()
       .nullable()
       .test(
@@ -273,8 +242,6 @@ const ProductFormPage = () => {
   );
 
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-  const deleteMutation = useDeleteProduct();
-  const isDeleting = deleteMutation.isPending;
 
   // True while we're fetching an existing product's data for the edit flow.
   // Keeps the page from rendering the blank/"create new product" Formik
@@ -377,6 +344,11 @@ const ProductFormPage = () => {
       action();
     }
   };
+
+  // El editor no debe heredar el scroll de la pantalla anterior.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
 
   // Preselect a side-nav section when arriving via a deep link (e.g. from a
   // notification pointing at "?section=destacar"). Runs once on mount.
@@ -1080,33 +1052,16 @@ const ProductFormPage = () => {
               </Box>
 
               {/* confirmation dialog for deleting product */}
-              <ConfirmationDialog
-                open={Boolean(openDeleteDialog)}
-                title="¿Estás seguro de eliminar este producto?"
-                content="Esta acción eliminará permanentemente el producto."
+              <DeleteProductDialog
+                open={openDeleteDialog}
+                productId={id}
                 image={
                   formikProps.values.media?.find(
                     (m) =>
                       m.media_type === "image" && typeof m.file === "string",
                   )?.file as string | undefined
                 }
-                imageOverlay={
-                  <ReportProblemIcon color="error" sx={{ fontSize: 28 }} />
-                }
-                confirmationCheckboxLabel="Confirmo que deseo eliminar el producto"
-                confirmColor="error"
-                confirmText="Eliminar"
                 onClose={() => setOpenDeleteDialog(false)}
-                onConfirm={() => {
-                  if (id) {
-                    deleteMutation.mutate(Number(id), {
-                      onSuccess: () => setOpenDeleteDialog(false),
-                      onError: () => setOpenDeleteDialog(false),
-                    });
-                    // keep dialog open while deleting; ConfirmationDialog will be disabled via isLoading
-                  }
-                }}
-                isLoading={isDeleting}
               />
             </Form>
           </>

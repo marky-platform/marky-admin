@@ -20,7 +20,15 @@ import { CTA_LABELS, CTA_LABELS_BY_TYPE } from "../../../utils/productCta";
 
 const CtaSection = ({ formik }: { formik: FormikProps<Product> }) => {
   const { data } = useHomePageData();
-  const { values, errors, touched, setFieldValue, setFieldTouched } = formik;
+  const {
+    values,
+    errors,
+    touched,
+    setFieldValue,
+    setFieldTouched,
+    setFieldError,
+    setValues,
+  } = formik;
   const enabled = Boolean(values.ctaEnabled);
   const type = values.ctaType ?? "whatsapp";
   const whatsappChannels = (data?.social_links ?? []).filter(
@@ -28,12 +36,16 @@ const CtaSection = ({ formik }: { formik: FormikProps<Product> }) => {
   );
 
   const setType = (nextType: ProductCtaType) => {
-    setFieldValue("ctaType", nextType);
-    setFieldValue(
-      "ctaLabel",
-      nextType === "whatsapp" ? "order_whatsapp" : "interested",
-    );
-    setFieldValue("ctaDestination", "");
+    // Un solo cambio de valores: cada setFieldValue valida con los valores
+    // previos al resto y dejaba el error del destino anterior.
+    setValues({
+      ...values,
+      ctaType: nextType,
+      ctaLabel: nextType === "whatsapp" ? "order_whatsapp" : "interested",
+      ctaDestination: "",
+    });
+    setFieldTouched("ctaDestination", false, false);
+    setFieldError("ctaDestination", undefined);
   };
 
   const destinationError =

@@ -91,9 +91,9 @@ const TopProducts = ({
                   {p.name}
                 </MuiLink>
               ) : (
-                // Producto eliminado: se muestra el nombre guardado, sin enlace.
-                <Typography noWrap sx={{ ...pulseText.p, color: "pulse.ink" }}>
-                  {p.name}
+                // Producto eliminado: nombre guardado, marcado y sin enlace.
+                <Typography noWrap sx={{ ...pulseText.p, color: "pulse.muted" }}>
+                  {p.name} (eliminado)
                 </Typography>
               )}
               <Typography noWrap sx={{ ...pulseText.tiny, color: "pulse.muted", pt: "2px" }}>

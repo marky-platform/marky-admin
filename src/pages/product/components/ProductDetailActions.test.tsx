@@ -49,19 +49,48 @@ it("builds the encoded WhatsApp destination and keeps Share visible", () => {
   );
 });
 
-it("uses a natural message for the order WhatsApp option", () => {
+it.each([
+  ["order_whatsapp", "Pedir en WhatsApp", "Quiero hacer un pedido: Panettone"],
+  ["interested", "Me interesa", "Me interesa: Panettone"],
+  ["more_info", "Más información", "Quiero más información sobre: Panettone"],
+] as const)(
+  "uses its own WhatsApp template for %s",
+  (ctaLabel, buttonName, message) => {
+    renderActions({
+      product: { ...product, ctaLabel, ctaMessage: undefined },
+    });
+
+    expect(screen.getByRole("link", { name: buttonName })).toHaveAttribute(
+      "href",
+      `https://wa.me/595981111111?text=${encodeURIComponent(message)}`,
+    );
+  },
+);
+
+it("prefers the message sent by the backend", () => {
   renderActions({
     product: {
       ...product,
       ctaLabel: "order_whatsapp",
-      ctaMessage: "Pedir en WhatsApp: Panettone",
+      ctaMessage: "Mensaje del negocio",
     },
   });
 
   expect(screen.getByRole("link", { name: "Pedir en WhatsApp" })).toHaveAttribute(
     "href",
-    "https://wa.me/595981111111?text=Quiero%20hacer%20un%20pedido%3A%20Panettone",
+    "https://wa.me/595981111111?text=Mensaje%20del%20negocio",
   );
+});
+
+it("previews the CTA for the owner without link or tracking", () => {
+  (analytics.track as jest.Mock).mockClear();
+  renderActions({ preview: true, showCta: true });
+
+  const cta = screen.getByRole("button", { name: "Me interesa" });
+  expect(cta).toBeDisabled();
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  expect(screen.getByText("Vista previa")).toBeInTheDocument();
+  expect(analytics.track).not.toHaveBeenCalled();
 });
 
 it("tracks a CTA click with its product", () => {

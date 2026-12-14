@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Formik } from "formik";
+import * as Yup from "yup";
 import { ThemeProvider } from "@mui/material/styles";
 import lightTheme from "../../../themes/light";
 import { Product } from "../../../types/product";
 import CtaSection from "./CtaSection";
+import { ctaSchemaFields } from "../../../utils/ctaSchema";
 
 jest.mock("../../../hooks/useHomePageData", () => ({
   useHomePageData: () => ({
@@ -37,11 +39,18 @@ const initialValues: Product = {
 const renderSection = (values: Product = initialValues) =>
   render(
     <ThemeProvider theme={lightTheme}>
-      <Formik initialValues={values} onSubmit={() => undefined}>
+      <Formik
+        initialValues={values}
+        validationSchema={Yup.object(ctaSchemaFields)}
+        onSubmit={() => undefined}
+      >
         {(formik) => (
           <>
             <CtaSection formik={formik} />
             <output data-testid="state">{JSON.stringify(formik.values)}</output>
+            <output data-testid="destination-error">
+              {String(formik.errors.ctaDestination ?? "")}
+            </output>
           </>
         )}
       </Formik>
@@ -100,4 +109,32 @@ it("clears every CTA value when disabled", () => {
     ctaLabel: "",
     ctaDestination: "",
   });
+});
+
+it("shows the URL message after switching to an empty external link", async () => {
+  renderSection({
+    ...initialValues,
+    ctaEnabled: true,
+    ctaType: "whatsapp",
+    ctaLabel: "order_whatsapp",
+  });
+
+  fireEvent.click(screen.getByRole("radio", { name: "Enlace externo" }));
+
+  // Antes de cualquier blur: la validación del cambio ya usa el tipo nuevo.
+  await waitFor(() =>
+    expect(screen.getByTestId("destination-error")).toHaveTextContent(
+      "Ingresa la URL a la que quieres dirigir",
+    ),
+  );
+  fireEvent.blur(screen.getByRole("textbox", { name: "URL externa" }));
+
+  expect(
+    await screen.findByText("Ingresa la URL a la que quieres dirigir", {
+      selector: "p",
+    }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText("Selecciona un número de WhatsApp"),
+  ).not.toBeInTheDocument();
 });
