@@ -71,6 +71,17 @@ it("renders the title, helper text and the catalog returned by the API", async (
   expect(screen.getAllByRole("checkbox")).toHaveLength(commercial.length);
 });
 
+it("shows the icon of each attribute next to its name", async () => {
+  mockGetAttributes.mockResolvedValue(
+    page([{ id: 1, code: "wifi", name: "Red Wi-Fi", icon_key: "wifi" }]),
+  );
+  setup([]);
+
+  // En Jest, CRA reemplaza cada SVG por un <svg> con el nombre del archivo.
+  expect(await screen.findByText("wifi.svg")).toBeInTheDocument();
+  expect(toggle("Red Wi-Fi")).toBeInTheDocument();
+});
+
 it("counts the selection and caps it at 6 while still allowing turning off", async () => {
   setup(commercial.slice(0, 5));
 

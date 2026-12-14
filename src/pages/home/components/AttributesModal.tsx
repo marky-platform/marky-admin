@@ -20,6 +20,7 @@ import XButton from "../../../components/XButton";
 import InsetSurface from "../../../themes/InsetSurface";
 import BackButton from "../../../components/BackButton";
 import { useAttributes } from "../../../hooks/useAttributes";
+import { getBusinessAttributeIcon } from "../../../utils/businessAttributeIcons";
 
 interface AttributesModalProps {
   open: boolean;
@@ -154,6 +155,7 @@ const AttributesModal: React.FC<AttributesModalProps> = ({
                   >
                     {attributes.map((attr) => {
                       const isChecked = values.selectedIds.includes(attr.id);
+                      const Icon = getBusinessAttributeIcon(attr.icon_key);
                       return (
                         <FormControlLabel
                           key={attr.id}
@@ -178,7 +180,12 @@ const AttributesModal: React.FC<AttributesModalProps> = ({
                               }}
                             />
                           }
-                          label={attr.name}
+                          label={
+                            <Box display="flex" alignItems="center" gap={1}>
+                              <Icon sx={{ fontSize: 18, flexShrink: 0 }} />
+                              {attr.name}
+                            </Box>
+                          }
                         />
                       );
                     })}
