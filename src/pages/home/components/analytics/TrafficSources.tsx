@@ -5,7 +5,8 @@ import { pulseText } from "./sectionStyles";
 
 type SourceKey = keyof AnalyticsPulse["sources"];
 
-// Solo Link y QR: todo lo que no es QR se atribuye a Link, así que suman el total.
+// Solo Link y QR, que suman el total de visitas. El QR del visor AR no cuenta
+// como visita y el backend no lo envía.
 const SOURCES: { key: SourceKey; label: string; color: string }[] = [
   { key: "publicLink", label: "Link público", color: "primary.main" },
   { key: "qr", label: "Código QR", color: "pulse.qr" },

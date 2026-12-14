@@ -10,7 +10,8 @@ export type AnalyticsEventType =
   | "product_engagement"
   | "action_click";
 
-export type AnalyticsSource = "public_link" | "qr";
+// "ar_qr" es el QR "Ver en tu celular" del visor AR; Pulse no lo cuenta como visita.
+export type AnalyticsSource = "public_link" | "qr" | "ar_qr";
 
 export type AnalyticsActionType =
   | "location"

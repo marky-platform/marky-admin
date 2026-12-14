@@ -108,6 +108,7 @@ export const PublicProductDetailView: React.FC<
           galleryStickyTop={24}
           publicUrl={publicUrl}
           initialView={initialView}
+          // Solo el QR del negocio oculta el CTA; el del visor AR ("ar_qr") no.
           showProductCta={source !== "qr"}
         />
       </Box>

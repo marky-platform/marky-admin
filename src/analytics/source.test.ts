@@ -26,6 +26,14 @@ describe("source", () => {
     expect(resolveSource("biz")).toBe("qr");
   });
 
+  it("persists mk_source=ar_qr as its own source", () => {
+    window.history.replaceState(null, "", "/biz?mk_source=ar_qr");
+    expect(peekSource("biz")).toBe("ar_qr");
+    expect(resolveSource("biz")).toBe("ar_qr");
+    expect(window.location.search).toBe("");
+    expect(resolveSource("biz")).toBe("ar_qr");
+  });
+
   it("accepts an explicit public_link tag", () => {
     window.history.replaceState(null, "", "/biz?mk_source=public_link");
     expect(resolveSource("biz")).toBe("public_link");
