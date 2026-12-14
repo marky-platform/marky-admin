@@ -1,4 +1,4 @@
-import { sourceKey } from "./session";
+import { hasLiveSession, sourceKey } from "./session";
 import { storageGet, storageSet } from "./storage";
 import type { AnalyticsSource } from "./types";
 
@@ -9,6 +9,25 @@ export const ANALYTICS_SOURCES: readonly AnalyticsSource[] = ["public_link", "qr
 export const isAnalyticsSource = (value: unknown): value is AnalyticsSource =>
   typeof value === "string" &&
   (ANALYTICS_SOURCES as readonly string[]).includes(value);
+
+// Lee la fuente actual sin consumir el query param ni alterar la sesión. Sirve
+// para decidir UI antes de que el cliente de analytics cree/resuelva la sesión.
+// Una fuente guardada de una sesión vencida no cuenta: analytics la descartará
+// al rotar la sesión, así que la UI debe tratarla igual (Link).
+export const peekSource = (
+  businessId: string,
+  now: number = Date.now(),
+): AnalyticsSource => {
+  try {
+    const param = new URLSearchParams(window.location.search).get(SOURCE_PARAM);
+    if (isAnalyticsSource(param)) return param;
+  } catch {
+    /* sigue con lo guardado */
+  }
+  if (!hasLiveSession(businessId, now)) return "public_link";
+  const stored = storageGet(sourceKey(businessId));
+  return isAnalyticsSource(stored) ? stored : "public_link";
+};
 
 // Agrega ?mk_source=<fuente> a una URL pública (compartir/copiar/QR).
 export const withSourceParam = (url: string, source: AnalyticsSource): string => {

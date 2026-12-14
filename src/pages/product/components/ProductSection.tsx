@@ -10,6 +10,7 @@ import { defaultCeliacForm } from "../../../utils/productExtras";
 import AllergensSection from "./AllergensSection";
 import CategoryPills from "./CategoryPills";
 import CeliacSection from "./CeliacSection";
+import CtaSection from "./CtaSection";
 import FeaturedIngredientsField from "./FeaturedIngredientsField";
 import PresentationSection from "./PresentationSection";
 import Product3DModelSection from "./Product3DModelSection";
@@ -117,6 +118,7 @@ const ProductSection = ({
       </Box>
 
       <PresentationSection formik={formik} />
+      <CtaSection formik={formik} />
       <AllergensSection
         value={values.allergens ?? []}
         onChange={(ids) => formik.setFieldValue("allergens", ids)}

@@ -125,6 +125,38 @@ const buildValidationSchema = (
     // assign one from the "Producto" tab.
     category: Yup.number().nullable(),
     presentationForm: buildPresentationSchema(),
+    ctaEnabled: Yup.boolean(),
+    ctaType: Yup.string().when("ctaEnabled", {
+      is: true,
+      then: (schema) =>
+        schema
+          .oneOf(["whatsapp", "external_link"], "Selecciona el destino del CTA")
+          .required("Selecciona el destino del CTA"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    ctaLabel: Yup.string().when("ctaEnabled", {
+      is: true,
+      then: (schema) => schema.required("Selecciona el texto del botón"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    ctaDestination: Yup.string().when(["ctaEnabled", "ctaType"], {
+      is: (enabled: boolean, type: string) =>
+        enabled && type === "external_link",
+      then: (schema) =>
+        schema
+          .matches(
+            /^https?:\/\/[^\s]+$/i,
+            "Ingresa una URL válida que comience con http:// o https://",
+          )
+          .required("Ingresa la URL de destino"),
+      otherwise: (schema) =>
+        schema.when("ctaEnabled", {
+          is: true,
+          then: (requiredSchema) =>
+            requiredSchema.required("Selecciona un número de WhatsApp"),
+          otherwise: (optionalSchema) => optionalSchema.notRequired(),
+        }),
+    }),
     model3d: Yup.mixed()
       .nullable()
       .test(
@@ -308,6 +340,10 @@ const ProductFormPage = () => {
     allergens: [],
     presentationForm: defaultPresentationForm(),
     celiacForm: defaultCeliacForm(),
+    ctaEnabled: false,
+    ctaType: undefined,
+    ctaLabel: undefined,
+    ctaDestination: "",
   });
 
   const formikRef = useRef<FormikProps<Product>>(null);
@@ -437,6 +473,10 @@ const ProductFormPage = () => {
             allergens: product.allergens ?? [],
             presentationForm: presentationToForm(product.presentation),
             celiacForm: celiacToForm(product.celiacInfo),
+            ctaEnabled: product.ctaEnabled ?? false,
+            ctaType: product.ctaType,
+            ctaLabel: product.ctaLabel,
+            ctaDestination: product.ctaDestination ?? "",
             isPromotionActive,
             promotionOption,
             multibuyOption: multibuyOption,
@@ -713,6 +753,14 @@ const ProductFormPage = () => {
         delete submissionValues.promotionOption;
         delete submissionValues.countdownActive;
         delete submissionValues.promotionStatus;
+        delete submissionValues.ctaMessage;
+        // Defensive cleanup for products mapped before CTA fields were
+        // normalized. Otherwise camelCase and snake_case become duplicate
+        // FormData entries under the same backend key.
+        delete submissionValues.cta_enabled;
+        delete submissionValues.cta_type;
+        delete submissionValues.cta_label;
+        delete submissionValues.cta_destination;
 
         // Datos informativos opcionales: siempre se envían completos (con
         // "" para limpiar) como CSV / un único string JSON — ver

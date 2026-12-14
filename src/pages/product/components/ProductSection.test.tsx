@@ -11,6 +11,9 @@ jest.mock("../../../hooks/useProductCategories", () => ({
   __esModule: true,
   default: () => ({ data: { results: [] } }),
 }));
+jest.mock("../../../hooks/useHomePageData", () => ({
+  useHomePageData: () => ({ data: { social_links: [] } }),
+}));
 jest.mock("./ProductImageGallery", () => ({
   __esModule: true,
   default: () => <div />,
