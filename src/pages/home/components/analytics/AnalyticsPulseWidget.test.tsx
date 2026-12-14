@@ -153,7 +153,8 @@ describe("AnalyticsPulseWidget", () => {
     expect(
       await screen.findByRole("link", { name: /Pizza Margarita/ }),
     ).toHaveAttribute("href", "/product/123");
-    expect(screen.getByText("Sushi viejo (eliminado)")).toBeInTheDocument();
+    expect(screen.getByText("Sushi viejo")).toBeInTheDocument();
+    expect(screen.getByText("(eliminado)")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Sushi viejo/ })).toBeNull();
     expect(screen.getByText("01")).toBeInTheDocument();
     expect(screen.getByText("18 s de tiempo promedio")).toBeInTheDocument();

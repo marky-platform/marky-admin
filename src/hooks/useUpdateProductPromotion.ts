@@ -106,6 +106,7 @@ const useUpdateProductPromotion = () => {
       queryClient.invalidateQueries({
         queryKey: ["productCategoriesWithProducts"],
       });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
     },
   });
 };

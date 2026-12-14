@@ -113,6 +113,23 @@ describe("analytics client", () => {
     expect(sentEvents(fetchMock).filter((e: any) => e.type === "catalog_visit")).toHaveLength(2);
   });
 
+  it("sends a new visit when an AR QR session later arrives by another source", async () => {
+    window.history.replaceState(null, "", "/biz?mk_source=ar_qr");
+    analytics.trackCatalogVisit("biz");
+    analytics.trackCatalogVisit("biz"); // refresh en la vista AR: sin reenvío
+    window.history.replaceState(null, "", "/biz?mk_source=qr");
+    analytics.trackCatalogVisit("biz");
+    // Ya hubo visita real: volver a escanear el QR de AR no agrega otra.
+    window.history.replaceState(null, "", "/biz?mk_source=ar_qr");
+    analytics.trackCatalogVisit("biz");
+    await advance(FLUSH_DELAY_MS);
+
+    expect(sentEvents(fetchMock).map((e: any) => e.source)).toEqual([
+      "ar_qr",
+      "qr",
+    ]);
+  });
+
   it("uses the persisted mk_source=qr for every event of the session", () => {
     window.history.replaceState(null, "", "/biz?mk_source=qr");
     trackCatalogVisit("biz");

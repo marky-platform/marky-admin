@@ -90,3 +90,25 @@ describe("ProductDetailHeader: eliminar", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("ProductDetailHeader: mover y promoción", () => {
+  const openMenuItem = (name: string) => {
+    renderProductDetailHeader();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Más acciones del producto" }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name }));
+  };
+
+  it("opens the move-to-category modal", () => {
+    openMenuItem("Mover a categoría");
+    expect(
+      screen.getByText("Mover producto a categoría"),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the promotion modal", () => {
+    openMenuItem("Producto en promoción");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+});

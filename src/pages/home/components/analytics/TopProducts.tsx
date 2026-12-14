@@ -92,9 +92,15 @@ const TopProducts = ({
                 </MuiLink>
               ) : (
                 // Producto eliminado: nombre guardado, marcado y sin enlace.
-                <Typography noWrap sx={{ ...pulseText.p, color: "pulse.muted" }}>
-                  {p.name} (eliminado)
-                </Typography>
+                <Box sx={{ display: "flex", gap: "0.3em", color: "pulse.muted" }}>
+                  <Typography noWrap sx={{ ...pulseText.p, minWidth: 0 }}>
+                    {p.name}
+                  </Typography>
+                  {/* Aparte para que un nombre largo no recorte la marca. */}
+                  <Typography sx={{ ...pulseText.p, flexShrink: 0 }}>
+                    (eliminado)
+                  </Typography>
+                </Box>
               )}
               <Typography noWrap sx={{ ...pulseText.tiny, color: "pulse.muted", pt: "2px" }}>
                 {formatSeconds(p.averageEngagedSeconds)} de tiempo promedio

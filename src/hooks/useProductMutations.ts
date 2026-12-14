@@ -89,6 +89,8 @@ export const useMoveProductToCategory = () => {
       queryClient.invalidateQueries({
         queryKey: ["productCategoriesWithProducts"],
       });
+      // Ficha del producto (también tiene el menú de acciones).
+      queryClient.invalidateQueries({ queryKey: ["product"] });
     },
     onError: (error: any) => {
       // A 400 here is the Favorito-del-mes conflict raised by the backend
