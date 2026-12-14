@@ -193,7 +193,10 @@ export const track = (
     if (!businessId) return null;
 
     let productId: number | undefined;
-    if (PRODUCT_EVENTS.includes(type)) {
+    const requiresProduct =
+      PRODUCT_EVENTS.includes(type) ||
+      (type === "action_click" && options.actionType === "cta");
+    if (requiresProduct) {
       productId = Number(options.productId);
       if (!Number.isInteger(productId) || productId <= 0) return null;
     }

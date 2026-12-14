@@ -99,6 +99,7 @@ const ProductDetailContent: React.FC<{
                 product={product}
                 publicUrl={publicUrl}
                 showCta={showProductCta}
+                businessId={businessId}
               />
             )}
           </Box>

@@ -3,6 +3,12 @@ import { ThemeProvider } from "@mui/material/styles";
 import lightTheme from "../../../themes/light";
 import { Product } from "../../../types/product";
 import ProductDetailActions from "./ProductDetailActions";
+import analytics from "../../../analytics/client";
+
+jest.mock("../../../analytics/client", () => ({
+  __esModule: true,
+  default: { track: jest.fn() },
+}));
 
 const product: Product = {
   id: 1,
@@ -27,6 +33,7 @@ const renderActions = (props: Partial<React.ComponentProps<typeof ProductDetailA
         product={product}
         publicUrl="https://marky.one/negocio/postres/panettone"
         showCta
+        businessId="negocio"
         {...props}
       />
     </ThemeProvider>,
@@ -40,6 +47,33 @@ it("builds the encoded WhatsApp destination and keeps Share visible", () => {
     "href",
     "https://wa.me/595981111111?text=Me%20interesa%3A%20Panettone",
   );
+});
+
+it("uses a natural message for the order WhatsApp option", () => {
+  renderActions({
+    product: {
+      ...product,
+      ctaLabel: "order_whatsapp",
+      ctaMessage: "Pedir en WhatsApp: Panettone",
+    },
+  });
+
+  expect(screen.getByRole("link", { name: "Pedir en WhatsApp" })).toHaveAttribute(
+    "href",
+    "https://wa.me/595981111111?text=Quiero%20hacer%20un%20pedido%3A%20Panettone",
+  );
+});
+
+it("tracks a CTA click with its product", () => {
+  renderActions();
+
+  screen.getByRole("link", { name: "Me interesa" }).click();
+
+  expect(analytics.track).toHaveBeenCalledWith("action_click", {
+    businessId: "negocio",
+    productId: 1,
+    actionType: "cta",
+  });
 });
 
 it("hides only the CTA for a QR-origin view", () => {

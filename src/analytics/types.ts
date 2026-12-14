@@ -16,7 +16,8 @@ export type AnalyticsActionType =
   | "location"
   | "whatsapp"
   | "instagram"
-  | "other";
+  | "other"
+  | "cta";
 
 /** Un evento tal como viaja en el cuerpo del lote. */
 export interface AnalyticsEventPayload {
@@ -24,7 +25,7 @@ export interface AnalyticsEventPayload {
   visitor_id: string;
   session_id: string;
   type: AnalyticsEventType;
-  /** Obligatorio para product_open / product_view / product_engagement. */
+  /** Obligatorio para eventos de producto y para action_click de tipo CTA. */
   product_id?: number;
   source: AnalyticsSource;
   /** ISO 8601 (UTC). Solo diagnóstico/orden: el servidor usa received_at. */

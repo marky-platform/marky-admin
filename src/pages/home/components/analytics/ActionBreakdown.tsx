@@ -1,5 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import { FC, SVGProps } from "react";
+import TouchAppOutlinedIcon from "@mui/icons-material/TouchAppOutlined";
 import { ReactComponent as LocationIcon } from "../../../../assets/icons/analytics/action-location.svg";
 import { ReactComponent as WhatsappIcon } from "../../../../assets/icons/analytics/action-whatsapp.svg";
 import { ReactComponent as InstagramIcon } from "../../../../assets/icons/analytics/action-instagram.svg";
@@ -10,11 +11,18 @@ import { PulseCard, pulseText, tintSvg } from "./sectionStyles";
 
 type ActionKey = keyof AnalyticsPulse["actions"];
 
+// Icono MUI: ignora width/height (usa font-size) y no lleva atributo fill, así
+// que el tamaño y el color de marca se fijan aquí para igualar a los SVG propios.
+const CtaIcon: FC<SVGProps<SVGSVGElement>> = () => (
+  <TouchAppOutlinedIcon sx={{ fontSize: 20, color: "primary.main", display: "block" }} />
+);
+
 const ACTIONS: { key: ActionKey; label: string; Icon: FC<SVGProps<SVGSVGElement>> }[] = [
   { key: "location", label: "Ubicación", Icon: LocationIcon },
   { key: "whatsapp", label: "WhatsApp", Icon: WhatsappIcon },
   { key: "instagram", label: "Instagram", Icon: InstagramIcon },
   { key: "other", label: "Otros enlaces", Icon: OtherIcon },
+  { key: "cta", label: "CTA", Icon: CtaIcon },
 ];
 
 /** Tarjeta "Acciones en el catálogo": total y desglose por tipo de acción. */

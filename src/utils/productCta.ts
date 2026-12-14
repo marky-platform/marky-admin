@@ -39,6 +39,8 @@ export const getProductCtaHref = (product: Product): string | undefined => {
   const number = product.ctaDestination.replace(/\D/g, "");
   if (!number) return undefined;
   const message =
-    product.ctaMessage ?? `${CTA_LABELS[product.ctaLabel]}: ${product.name}`;
+    product.ctaLabel === "order_whatsapp"
+      ? `Quiero hacer un pedido: ${product.name}`
+      : product.ctaMessage ?? `${CTA_LABELS[product.ctaLabel]}: ${product.name}`;
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 };

@@ -3,6 +3,7 @@ import ShareIcon from "@mui/icons-material/Share";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { Box, Button } from "@mui/material";
 import { Product } from "../../../types/product";
+import analytics from "../../../analytics/client";
 import {
   CTA_LABELS,
   getProductCtaHref,
@@ -13,10 +14,12 @@ const ProductDetailActions = ({
   product,
   publicUrl,
   showCta,
+  businessId,
 }: {
   product: Product;
   publicUrl?: string;
   showCta: boolean;
+  businessId?: string;
 }) => {
   if (!publicUrl) return null;
   const ctaHref = showCta ? getProductCtaHref(product) : undefined;
@@ -51,6 +54,15 @@ const ProductDetailActions = ({
         <Button
           component="a"
           href={ctaHref}
+          onClick={() => {
+            if (businessId) {
+              analytics.track("action_click", {
+                businessId,
+                productId: product.id,
+                actionType: "cta",
+              });
+            }
+          }}
           target="_blank"
           rel="noopener noreferrer"
           variant="contained"

@@ -74,6 +74,7 @@ describe("AnalyticsPulseWidget", () => {
     expect(screen.getByText("Código QR")).toBeInTheDocument();
     expect(screen.queryByText(/aunque hubo menos visitas/)).toBeNull();
     expect(screen.getByText("Otros enlaces")).toBeInTheDocument();
+    expect(screen.getByText("CTA")).toBeInTheDocument();
 
     const close = screen.getByRole("button", { name: "Cerrar analíticas" });
     expect(close).toHaveAttribute("aria-expanded", "true");
@@ -157,6 +158,8 @@ describe("AnalyticsPulseWidget", () => {
     expect(screen.getByText("01")).toBeInTheDocument();
     expect(screen.getByText("18 s de tiempo promedio")).toBeInTheDocument();
     expect(screen.getByText("1 min 15 s de tiempo promedio")).toBeInTheDocument();
+    expect(screen.getByText("Clicks en CTA: 5")).toBeInTheDocument();
+    expect(screen.getByText("Clicks en CTA: 2")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
     const rows = screen.getAllByRole("listitem").filter((li) => within(li).queryByText(/de tiempo promedio/));
     expect(within(rows[0]).getByTestId("product-thumb")).toHaveAttribute("src", "https://cdn.test/pizza.jpg");
@@ -263,9 +266,11 @@ describe("analytics helpers", () => {
     const m = mapAnalyticsPulse(pulseFixture);
     expect(m.today.uniqueVisitors).toBe(11);
     expect(m.sources).toEqual({ publicLink: 21, qr: 6 });
+    expect(m.actions.cta).toBe(7);
     expect(m).not.toHaveProperty("previous");
     expect(m.period).toEqual({ start: "2026-10-17", end: "2026-10-23" });
     expect(m.topProducts[0].image).toBe("https://cdn.test/pizza.jpg");
     expect(m.topProducts[1].productId).toBeNull();
+    expect(m.topProducts.map((product) => product.ctaClicks)).toEqual([5, 2]);
   });
 });

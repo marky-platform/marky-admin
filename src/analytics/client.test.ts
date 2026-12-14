@@ -81,6 +81,30 @@ describe("analytics client", () => {
     ).toBeNull();
   });
 
+  it("requires a product for CTA clicks and includes it in the event", () => {
+    seedSession();
+    expect(
+      analytics.track("action_click", { businessId: "biz", actionType: "cta" }),
+    ).toBeNull();
+    expect(
+      analytics.track("action_click", {
+        businessId: "biz",
+        actionType: "cta",
+        productId: 42,
+      }),
+    ).not.toBeNull();
+
+    jest.advanceTimersByTime(FLUSH_DELAY_MS);
+
+    expect(sentEvents(fetchMock)).toEqual([
+      expect.objectContaining({
+        type: "action_click",
+        action_type: "cta",
+        product_id: 42,
+      }),
+    ]);
+  });
+
   it("sends catalog_visit once per business/session", () => {
     expect(trackCatalogVisit("biz")).not.toBeNull();
     expect(trackCatalogVisit("biz")).toBeNull();

@@ -35,6 +35,7 @@ export const mapAnalyticsPulse = (
     whatsapp: num(raw?.actions?.whatsapp),
     instagram: num(raw?.actions?.instagram),
     other: num(raw?.actions?.other),
+    cta: num(raw?.actions?.cta),
   },
   topProducts: (raw?.top_products ?? []).map((p) => ({
     productId: p.product_id ?? null,
@@ -42,5 +43,6 @@ export const mapAnalyticsPulse = (
     image: p.image || null,
     views: num(p.views),
     averageEngagedSeconds: num(p.average_engaged_seconds),
+    ctaClicks: num(p.cta_clicks),
   })),
 });
