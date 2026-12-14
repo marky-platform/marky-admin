@@ -1,7 +1,7 @@
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import React, { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import BackButton from "../../components/BackButton";
+import BackRow from "../../components/BackRow";
 import { Header } from "../../components/Header";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import { useBusinessAccountInfo } from "../../hooks/useBusinessAccountInfo";
@@ -67,14 +67,10 @@ const ProductDetailPage: React.FC = () => {
           width: "100%",
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 3, mb: 3 }}>
-          <BackButton onClick={() => navigate(-1)} />
-          <Typography variant="h4" fontWeight={500} color="text.primary">
-            {accountInfo?.business_name
-              ? `Volver a ${accountInfo.business_name}`
-              : "Volver"}
-          </Typography>
-        </Box>
+        <BackRow
+          businessName={accountInfo?.business_name}
+          onClick={() => navigate(-1)}
+        />
         <ProductDetailContent
           product={product}
           galleryStickyTop={HEADER_HEIGHT + GALLERY_STICKY_GAP}

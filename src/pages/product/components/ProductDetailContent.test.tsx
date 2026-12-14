@@ -235,6 +235,26 @@ describe("ProductDetailContent: new product information", () => {
   });
 });
 
+describe("ProductDetailContent: CTA", () => {
+  const withCta: Product = {
+    ...legacyProduct,
+    ctaEnabled: true,
+    ctaType: "external_link",
+    ctaLabel: "interested",
+    ctaDestination: "https://example.com",
+  };
+
+  it("previews the CTA, disabled, in the owner view", () => {
+    renderContent(withCta);
+    expect(screen.getByText(/Vista previa/)).toBeInTheDocument();
+  });
+
+  it("shows no preview label on the public page", () => {
+    renderContent(withCta, { readOnly: true, showProductCta: true });
+    expect(screen.queryByText(/Vista previa/)).not.toBeInTheDocument();
+  });
+});
+
 describe("ProductDetailContent page width", () => {
   it("caps the desktop product-detail content at 1440px", () => {
     expect(PRODUCT_PAGE_MAX_WIDTH).toBe(1440);

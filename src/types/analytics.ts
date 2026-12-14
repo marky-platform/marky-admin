@@ -26,6 +26,7 @@ export interface AnalyticsPulseResponse {
     whatsapp: number;
     instagram: number;
     other: number;
+    cta: number;
   };
   top_products: {
     product_id: number | null;
@@ -33,6 +34,7 @@ export interface AnalyticsPulseResponse {
     image: string | null;
     views: number;
     average_engaged_seconds: number;
+    cta_clicks: number;
   }[];
 }
 
@@ -53,6 +55,7 @@ export interface AnalyticsPulse {
     whatsapp: number;
     instagram: number;
     other: number;
+    cta: number;
   };
   topProducts: {
     productId: number | null;
@@ -60,5 +63,6 @@ export interface AnalyticsPulse {
     image: string | null;
     views: number;
     averageEngagedSeconds: number;
+    ctaClicks: number;
   }[];
 }

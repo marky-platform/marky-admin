@@ -2,10 +2,9 @@ import AppsIcon from "@mui/icons-material/Apps";
 import LocalCafeIcon from "@mui/icons-material/LocalCafe";
 import { Box, Button, Typography, useMediaQuery, useTheme } from "@mui/material";
 import ConfirmationDialog from "../../../components/ConfirmationDialog";
-import ReportProblemIcon from "@mui/icons-material/ReportProblem";
 import DeleteCategoryWarningImage from "../../../assets/images/delete-category-warning.png";
 import useDeleteProductCategory from "../../../hooks/useDeleteProductCategory";
-import useDeleteProduct from "../../../hooks/useDeleteProduct";
+import DeleteProductDialog from "../../../components/DeleteProductDialog";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -185,12 +184,10 @@ export const ProductGrid: React.FC = () => {
     useState<any>(null);
   const isDeletingCategory = deleteCategoryMutation.isPending;
 
-  const deleteProductMutation = useDeleteProduct();
   const [openDeleteProductDialog, setOpenDeleteProductDialog] =
     useState(false);
   const [selectedProductToDelete, setSelectedProductToDelete] =
     useState<any>(null);
-  const isDeletingProduct = deleteProductMutation.isPending;
 
   const handleFilterChange = (newFilters: Partial<FilterValues>) => {
     setFilters((prev) => {
@@ -319,7 +316,9 @@ export const ProductGrid: React.FC = () => {
             >
               {productCount === 0
                 ? "No se han encontrado productos"
-                : `Encontramos ${productCount} productos`}
+                : `Encontramos ${productCount} ${
+                    productCount === 1 ? "producto" : "productos"
+                  }`}
             </Typography>
           )}
         </Box>
@@ -446,36 +445,14 @@ export const ProductGrid: React.FC = () => {
         }}
         isLoading={Boolean(isDeletingCategory)}
       />
-      <ConfirmationDialog
-        open={Boolean(openDeleteProductDialog)}
-        title="¿Estás seguro de eliminar este producto?"
-        content="Esta acción eliminará permanentemente el producto."
+      <DeleteProductDialog
+        open={openDeleteProductDialog}
+        productId={selectedProductToDelete?.id}
         image={selectedProductToDelete?.image || undefined}
-        imageOverlay={
-          <ReportProblemIcon color="error" sx={{ fontSize: 28 }} />
-        }
-        confirmationCheckboxLabel="Confirmo que deseo eliminar el producto"
-        confirmColor="error"
-        confirmText="Eliminar"
         onClose={() => {
-          if (!isDeletingProduct) {
-            setOpenDeleteProductDialog(false);
-            setSelectedProductToDelete(null);
-          }
+          setOpenDeleteProductDialog(false);
+          setSelectedProductToDelete(null);
         }}
-        onConfirm={() => {
-          if (!selectedProductToDelete) return;
-          deleteProductMutation.mutate(Number(selectedProductToDelete.id), {
-            onSuccess: () => {
-              setOpenDeleteProductDialog(false);
-              setSelectedProductToDelete(null);
-            },
-            onError: () => {
-              setOpenDeleteProductDialog(false);
-            },
-          });
-        }}
-        isLoading={Boolean(isDeletingProduct)}
       />
       <CategoryPromotionModal
         open={openPromotionModal}

@@ -4,7 +4,11 @@ import type { AnalyticsSource } from "./types";
 
 export const SOURCE_PARAM = "mk_source";
 
-export const ANALYTICS_SOURCES: readonly AnalyticsSource[] = ["public_link", "qr"];
+export const ANALYTICS_SOURCES: readonly AnalyticsSource[] = [
+  "public_link",
+  "qr",
+  "ar_qr",
+];
 
 export const isAnalyticsSource = (value: unknown): value is AnalyticsSource =>
   typeof value === "string" &&
@@ -53,9 +57,9 @@ const stripSourceParam = () => {
 };
 
 // Fuente de la sesión actual del negocio: mk_source válido (se persiste y se
-// quita de la URL) > fuente ya guardada para la sesión > Link. Solo el QR trae una
-// señal explícita; navegación directa, favoritos o un mk_source desconocido son
-// Link. El referrer no se usa ni se guarda.
+// quita de la URL) > fuente ya guardada para la sesión > Link. Solo los QR (el del
+// negocio y el del visor AR) traen una señal explícita; navegación directa,
+// favoritos o un mk_source desconocido son Link. El referrer no se usa ni se guarda.
 export const resolveSource = (businessId: string): AnalyticsSource => {
   try {
     const param = new URLSearchParams(window.location.search).get(SOURCE_PARAM);

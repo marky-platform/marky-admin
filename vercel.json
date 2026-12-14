@@ -2,6 +2,17 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/:businessId((?!(?:reset-password|product)/)[^/]+)/:categorySlug((?!product/)[^/]+)/:productSlug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Viber|Embedly).*$"
+        }
+      ],
+      "destination": "/api/product-preview?businessId=:businessId&categorySlug=:categorySlug&productSlug=:productSlug"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

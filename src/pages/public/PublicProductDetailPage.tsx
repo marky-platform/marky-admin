@@ -1,7 +1,7 @@
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import React, { useEffect, useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import BackButton from "../../components/BackButton";
+import BackRow from "../../components/BackRow";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import usePublicProductBySlug from "../../hooks/usePublicProductBySlug";
 import { Product } from "../../types/product";
@@ -28,12 +28,9 @@ interface PublicProductDetailViewProps {
 // Public, unauthenticated product detail view. The back row always returns to
 // the business's public page (not navigate(-1)), so a deep link still lands
 // somewhere sensible.
-export const PublicProductDetailView: React.FC<PublicProductDetailViewProps> = ({
-  businessId,
-  product,
-  isLoading,
-  error,
-}) => {
+export const PublicProductDetailView: React.FC<
+  PublicProductDetailViewProps
+> = ({ businessId, product, isLoading, error }) => {
   const navigate = useNavigate();
   const { data: profile } = usePublicBusinessProfile(businessId);
   // `?view=3d` (QR de escritorio) abre la galería directo en el modelo 3D.
@@ -65,7 +62,12 @@ export const PublicProductDetailView: React.FC<PublicProductDetailViewProps> = (
   if (isLoading) {
     return (
       <Box
-        sx={{ display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center" }}
+        sx={{
+          display: "flex",
+          minHeight: "100vh",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
       >
         <LoadingSpinner message="Cargando producto..." size={50} />
       </Box>
@@ -95,14 +97,10 @@ export const PublicProductDetailView: React.FC<PublicProductDetailViewProps> = (
           width: "100%",
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 3, mb: 3 }}>
-          <BackButton onClick={() => navigate(`/${businessId}`)} />
-          <Typography variant="h4" fontWeight={500} color="text.primary">
-            {profile?.business_name
-              ? `Volver a ${profile.business_name}`
-              : "Volver"}
-          </Typography>
-        </Box>
+        <BackRow
+          businessName={profile?.business_name}
+          onClick={() => navigate(`/${businessId}`)}
+        />
         <ProductDetailContent
           product={product}
           readOnly
@@ -110,6 +108,7 @@ export const PublicProductDetailView: React.FC<PublicProductDetailViewProps> = (
           galleryStickyTop={24}
           publicUrl={publicUrl}
           initialView={initialView}
+          // Solo el QR del negocio oculta el CTA; el del visor AR ("ar_qr") no.
           showProductCta={source !== "qr"}
         />
       </Box>
@@ -124,11 +123,11 @@ const PublicProductDetailPage: React.FC = () => {
     categorySlug: string;
     productSlug: string;
   }>();
-  const { data: product, isLoading, error } = usePublicProductBySlug(
-    businessId,
-    categorySlug,
-    productSlug,
-  );
+  const {
+    data: product,
+    isLoading,
+    error,
+  } = usePublicProductBySlug(businessId, categorySlug, productSlug);
   return (
     <PublicProductDetailView
       businessId={businessId}

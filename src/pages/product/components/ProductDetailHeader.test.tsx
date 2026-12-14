@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { ThemeProvider } from "@mui/material/styles";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -73,5 +73,42 @@ describe("ProductDetailHeader readOnly rendering (public page)", () => {
     renderProductDetailHeader({ readOnly: true });
     expect(screen.getByText("Galleta de chocolate")).toBeInTheDocument();
     expect(screen.getByText("Postres")).toBeInTheDocument();
+  });
+});
+
+describe("ProductDetailHeader: eliminar", () => {
+  it("opens the confirmation dialog from the actions menu", () => {
+    renderProductDetailHeader();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Más acciones del producto" }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Eliminar" }));
+
+    expect(
+      screen.getByText("¿Estás seguro de eliminar este producto?"),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("ProductDetailHeader: mover y promoción", () => {
+  const openMenuItem = (name: string) => {
+    renderProductDetailHeader();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Más acciones del producto" }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name }));
+  };
+
+  it("opens the move-to-category modal", () => {
+    openMenuItem("Mover a categoría");
+    expect(
+      screen.getByText("Mover producto a categoría"),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the promotion modal", () => {
+    openMenuItem("Producto en promoción");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });

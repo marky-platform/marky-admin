@@ -18,6 +18,7 @@ import * as Yup from "yup";
 import Input from "../../../../components/Input";
 import { useEffect } from "react";
 import useAddPromotionToProductCategory from "../../../../hooks/useAddPromotionToProductCategory";
+import { formatDiscount } from "../../../../utils/formatDiscount";
 
 const DISCOUNT_PERCENTAGE_OPTIONS = [5, 10, 15, 20, 30, 40, 50];
 const MULTIBUY_OPTIONS = ["2x1", "3x2", "4x3"];
@@ -377,7 +378,7 @@ export const Promotion: React.FC<PromotionProps> = ({ category, onSubmit }) => {
                                     py: 0.5,
                                   }}
                                 >
-                                  -{value}%
+                                  -{formatDiscount(value)}%
                                 </Box>
                               )
                             }

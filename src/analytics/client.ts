@@ -88,7 +88,8 @@ const retryOrDrop = (items: QueuedEvent[]) => {
   const now = Date.now();
   retryable.forEach((item) => {
     item.notBefore =
-      now + RETRY_DELAYS_MS[Math.min(item.attempts - 1, RETRY_DELAYS_MS.length - 1)];
+      now +
+      RETRY_DELAYS_MS[Math.min(item.attempts - 1, RETRY_DELAYS_MS.length - 1)];
   });
   // Conserva event_id: es el mismo payload, solo cambia el contador.
   queue = [...retryable, ...queue];
@@ -161,11 +162,18 @@ export const flush = (options: { beacon?: boolean } = {}): void => {
     drop(ready);
     const byBusiness = new Map<string, QueuedEvent[]>();
     ready.forEach((q) => {
-      byBusiness.set(q.businessId, [...(byBusiness.get(q.businessId) ?? []), q]);
+      byBusiness.set(q.businessId, [
+        ...(byBusiness.get(q.businessId) ?? []),
+        q,
+      ]);
     });
     byBusiness.forEach((items, businessId) => {
       for (let i = 0; i < items.length; i += MAX_BATCH_SIZE) {
-        sendBatch(businessId, items.slice(i, i + MAX_BATCH_SIZE), !!options.beacon);
+        sendBatch(
+          businessId,
+          items.slice(i, i + MAX_BATCH_SIZE),
+          !!options.beacon,
+        );
       }
     });
     scheduleFlush();
@@ -193,7 +201,10 @@ export const track = (
     if (!businessId) return null;
 
     let productId: number | undefined;
-    if (PRODUCT_EVENTS.includes(type)) {
+    const requiresProduct =
+      PRODUCT_EVENTS.includes(type) ||
+      (type === "action_click" && options.actionType === "cta");
+    if (requiresProduct) {
       productId = Number(options.productId);
       if (!Number.isInteger(productId) || productId <= 0) return null;
     }
@@ -225,7 +236,8 @@ export const track = (
     if (type === "product_engagement") {
       payload.engaged_ms = Math.max(0, Math.round(options.engagedMs ?? 0));
     }
-    if (type === "action_click") payload.action_type = options.actionType ?? "other";
+    if (type === "action_click")
+      payload.action_type = options.actionType ?? "other";
 
     queue.push({
       businessId,
@@ -243,14 +255,18 @@ export const track = (
 
 // catalog_visit una sola vez por negocio/sesión (la marca persiste, así un
 // refresh dentro de la sesión no reenvía). La restricción de la base de datos
-// sigue siendo la autoridad.
+// sigue siendo la autoridad. La del QR de AR no cuenta como visita en Pulse,
+// así que se marca aparte: si la sesión luego llega por otro origen, se envía.
 export const trackCatalogVisit = (businessId: string): string | null => {
   try {
     if (!isTrackingActive() || !businessId) return null;
     const { sessionId } = resolveSession(businessId);
-    if (storageGet(visitSentKey(businessId)) === sessionId) return null;
+    const mark =
+      resolveSource(businessId) === "ar_qr" ? `${sessionId}:ar_qr` : sessionId;
+    const sent = storageGet(visitSentKey(businessId));
+    if (sent === sessionId || sent === mark) return null;
     const id = track("catalog_visit", { businessId });
-    if (id) storageSet(visitSentKey(businessId), sessionId);
+    if (id) storageSet(visitSentKey(businessId), mark);
     return id;
   } catch {
     return null;

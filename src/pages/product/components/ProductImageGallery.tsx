@@ -21,6 +21,7 @@ import ImageCropModal from "../../../components/ImageCropModal";
 import { useImageCropper } from "../../../hooks/useImageCropper";
 import { Product } from "../../../types/product";
 import { validateMedia } from "../../../utils/mediaValidation";
+import { getVideoCodecError } from "../../../utils/videoCodec";
 import { ShowNotification } from "../../../utils/utils";
 import MediaTile from "./MediaTile";
 
@@ -38,6 +39,10 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
 }) => {
   const { values, setFieldValue } = useFormikContext<Product>();
   const { media = [] } = values;
+  // Última lista conocida: handleFileChange espera el análisis del códec y no
+  // debe pisar cambios hechos mientras tanto (borrar, reordenar, otra selección).
+  const mediaRef = React.useRef<any[]>(media);
+  mediaRef.current = media;
   const [activeMediaId, setActiveMediaId] = React.useState<string | number | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const sensors = useSensors(
@@ -64,16 +69,38 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
     }
   });
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
     try {
-      const files = event.target.files;
+      const files = input.files;
       if (!files) return;
 
       const newMedia = Array.from(files);
+      // Se limpia ya para poder reintentar con el mismo archivo tras un rechazo.
+      input.value = "";
       const activeMedia = media.filter((m) => !m._delete);
       const validationError = validateMedia(newMedia, activeMedia);
       if (validationError) {
         ShowNotification({ message: validationError, type: "error" });
+        return;
+      }
+
+      for (const file of newMedia) {
+        const codecError = await getVideoCodecError(file);
+        if (codecError) {
+          ShowNotification({ message: codecError, type: "error" });
+          return;
+        }
+      }
+
+      // Revalidar contra la lista actual: pudo cambiar durante el await.
+      const currentMedia = mediaRef.current;
+      const currentError = validateMedia(
+        newMedia,
+        currentMedia.filter((m) => !m._delete),
+      );
+      if (currentError) {
+        ShowNotification({ message: currentError, type: "error" });
         return;
       }
 
@@ -87,11 +114,10 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
         isNew: true,
       }));
 
-      setFieldValue("media", [...media, ...newItems]);
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+      const nextMedia = [...currentMedia, ...newItems];
+      // Se actualiza ya, sin esperar el re-render, por si hay otra selección en curso.
+      mediaRef.current = nextMedia;
+      setFieldValue("media", nextMedia);
     } catch (error) {
       console.error("Error en handleFileChange:", error);
       ShowNotification({
@@ -197,6 +223,7 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
         type="file"
         multiple
         accept="image/*,video/*"
+        data-testid="product-media-input"
         ref={fileInputRef}
         onChange={handleFileChange}
         style={{ display: "none" }}
@@ -209,6 +236,8 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
       </Box>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
         Agrega hasta 3 imágenes y 1 video para presentar mejor tu producto.
+        El video debe ser MP4 o MOV en H.264 (en iPhone: Ajustes &gt; Cámara &gt;
+        Formatos &gt; «Más compatible»).
       </Typography>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext

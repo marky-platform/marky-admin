@@ -112,6 +112,14 @@ describe("PublicProductDetailView CTA source gating", () => {
     expect(lastContentProps().showProductCta).toBe(false);
   });
 
+  it("shows the product CTA for an AR-QR session and tags its events ar_qr", () => {
+    window.history.replaceState(null, "", "/mi-negocio/pizzas/pizza?mk_source=ar_qr");
+    renderView({ product });
+    expect(lastContentProps().showProductCta).toBe(true);
+    tick(1500);
+    expect(sentEvents(fetchMock).every((e: any) => e.source === "ar_qr")).toBe(true);
+  });
+
   it("shows the product CTA for a normal public link", () => {
     window.history.replaceState(null, "", "/mi-negocio/pizzas/pizza");
     renderView({ product });

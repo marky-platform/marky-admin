@@ -39,6 +39,9 @@ jobs:
       - name: Tests
         run: npm test -- --watchAll=false --runInBand
 
+      - name: Product link preview tests
+        run: npm run test:preview
+
       - name: Build
         run: npm run build
 

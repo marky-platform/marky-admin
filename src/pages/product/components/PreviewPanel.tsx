@@ -8,6 +8,7 @@ import { useBusinessAccountInfo } from "../../../hooks/useBusinessAccountInfo";
 import { useMediaObjectUrl } from "../../../hooks/useMediaObjectUrl";
 import { formatPrice } from "../../../utils/format";
 import { VideoThumbnail } from "./VideoThumbnail";
+import { formatDiscount } from "../../../utils/formatDiscount";
 
 interface PreviewPanelProps {
   section: string;
@@ -305,7 +306,7 @@ const PreviewPanel: React.FC<PreviewPanelProps> = ({
                 borderRadius: 1,
               }}
             >
-              -{values.discountPercentage}%
+              -{formatDiscount(values.discountPercentage ?? 0)}%
             </Box>
           )}
         </Box>

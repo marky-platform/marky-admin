@@ -94,13 +94,13 @@ const ProductDetailContent: React.FC<{
             <ProductDetailSpecs product={product} />
             <ProductDetailIngredients product={product} />
             <ProductDetailPricing product={product} />
-            {readOnly && (
-              <ProductDetailActions
-                product={product}
-                publicUrl={publicUrl}
-                showCta={showProductCta}
-              />
-            )}
+            <ProductDetailActions
+              product={product}
+              publicUrl={publicUrl}
+              showCta={readOnly ? showProductCta : true}
+              businessId={businessId}
+              preview={!readOnly}
+            />
           </Box>
 
           <ProductFoodInfo product={product} />

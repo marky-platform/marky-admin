@@ -6,6 +6,7 @@ import { usePromotionCountdown } from "../hooks/usePromotionCountdown";
 import { ProductGridItem } from "../types/product";
 import { formatPrice } from "../utils/format";
 import ProductActionsMenu, { ProductCategoryRef } from "./ProductActionsMenu";
+import { formatDiscount } from "../utils/formatDiscount";
 import ProductStopperTag from "./ProductStopperTag";
 import { clickableProps } from "../utils/a11y";
 
@@ -145,7 +146,7 @@ const ProductListItem: React.FC<ProductListItemProps> = ({
               gap: 0.5,
             }}
           >
-            {showDiscount && <Box sx={pill("fixed.discount")}>-{discount}%</Box>}
+            {showDiscount && <Box sx={pill("fixed.discount")}>-{formatDiscount(discount)}%</Box>}
             {hasMultibuy && (
               <Box sx={pill("fixed.multibuy")}>{product.multibuyOption}</Box>
             )}
@@ -168,7 +169,7 @@ const ProductListItem: React.FC<ProductListItemProps> = ({
             {/* Desktop: etiquetas en línea antes del nombre (Figma). */}
             {showDiscount && (
               <Box sx={{ ...pill("fixed.discount"), display: { xs: "none", md: "block" } }}>
-                -{discount}%
+                -{formatDiscount(discount)}%
               </Box>
             )}
             {hasMultibuy && (

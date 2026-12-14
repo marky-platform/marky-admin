@@ -1,15 +1,10 @@
 import { Box, Typography } from "@mui/material";
 import React from "react";
+import { formatDiscount } from "../utils/formatDiscount";
 
 type ProductPromotionBadgeProps =
   | { kind: "discount"; value: number }
   | { kind: "multibuy"; value: string };
-
-// Muestra "-15%" sin ceros decimales sobrantes (15, no 15.00).
-const formatDiscount = (value: number) =>
-  Number.isInteger(value)
-    ? value.toString()
-    : parseFloat(value.toFixed(2)).toString();
 
 /**
  * Pill de promoción (descuento o multicompra "2x1"/"3x2") compartida por la

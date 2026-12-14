@@ -264,7 +264,7 @@ const ProductDetailGallery: React.FC<{
               <ArQrDialog
                 open={qrOpen}
                 onClose={() => setQrOpen(false)}
-                url={withSourceParam(withModel3dView(publicUrl), "qr")}
+                url={withSourceParam(withModel3dView(publicUrl), "ar_qr")}
               />
             </>
           )}
