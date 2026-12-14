@@ -11,7 +11,7 @@ export const mapAnalyticsPulse = (
   raw: Partial<AnalyticsPulseResponse> | null | undefined,
 ): AnalyticsPulse => ({
   generatedAt: raw?.generated_at ?? "",
-  timezone: raw?.timezone || "America/Asuncion",
+  timezone: raw?.timezone || "America/Caracas",
   days: num(raw?.days) || (raw?.history?.length ?? 0),
   period: {
     start: raw?.period?.start ?? raw?.history?.[0]?.date ?? "",

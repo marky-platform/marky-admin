@@ -262,6 +262,9 @@ describe("analytics helpers", () => {
     expect(barRatio(0, 0)).toBe(0);
     expect(barRatio(5, 10)).toBe(0.5);
   });
+  it("falls back to the Caracas time zone when the payload has none", () => {
+    expect(mapAnalyticsPulse({}).timezone).toBe("America/Caracas");
+  });
   it("maps snake_case to camelCase", () => {
     const m = mapAnalyticsPulse(pulseFixture);
     expect(m.today.uniqueVisitors).toBe(11);
