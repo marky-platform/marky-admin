@@ -55,6 +55,7 @@ export const useUpdateProductAvailability = () => {
       queryClient.invalidateQueries({
         queryKey: ["productCategoriesWithProducts"],
       });
+      queryClient.invalidateQueries({ queryKey: ["product"] });
     },
   });
 };
