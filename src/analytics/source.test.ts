@@ -1,5 +1,5 @@
-import { resolveSession } from "./session";
-import { resolveSource, withSourceParam } from "./source";
+import { resolveSession, SESSION_TIMEOUT_MS } from "./session";
+import { peekSource, resolveSource, withSourceParam } from "./source";
 import { resetStorageMemory } from "./storage";
 
 const setReferrer = (value: string) =>
@@ -56,5 +56,36 @@ describe("source", () => {
     expect(resolveSource("biz")).toBe("qr");
     resolveSession("biz", 1000 + 31 * 60 * 1000);
     expect(resolveSource("biz")).toBe("public_link");
+  });
+
+  describe("peekSource", () => {
+    it("reads mk_source without stripping it or persisting anything", () => {
+      window.history.replaceState(null, "", "/biz?mk_source=qr&x=1");
+      expect(peekSource("biz")).toBe("qr");
+      expect(window.location.search).toBe("?mk_source=qr&x=1");
+      expect(localStorage.length).toBe(0);
+      // Analytics still resolves (and consumes) the same source afterwards.
+      expect(resolveSource("biz")).toBe("qr");
+    });
+
+    it("returns the stored source of a live session", () => {
+      const now = Date.now();
+      resolveSession("biz", now);
+      window.history.replaceState(null, "", "/biz?mk_source=qr");
+      resolveSource("biz");
+      expect(peekSource("biz", now + 1000)).toBe("qr");
+    });
+
+    it("ignores the stored source of an expired session", () => {
+      const now = Date.now();
+      resolveSession("biz", now);
+      window.history.replaceState(null, "", "/biz?mk_source=qr");
+      resolveSource("biz");
+      const later = now + SESSION_TIMEOUT_MS + 1;
+      expect(peekSource("biz", later)).toBe("public_link");
+      // Agrees with what analytics resolves once the session rotates.
+      resolveSession("biz", later);
+      expect(resolveSource("biz")).toBe("public_link");
+    });
   });
 });

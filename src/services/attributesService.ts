@@ -2,7 +2,11 @@ import api from "./axiosConfig";
 
 export interface Attribute {
   id: number;
+  /** Identificador estable del backend; no depende del texto visible. */
+  code: string;
   name: string;
+  /** Clave del ícono; ver utils/businessAttributeIcons.ts. */
+  icon_key: string;
 }
 
 export interface AttributesApiResponse {

@@ -102,3 +102,19 @@ describe("PublicProductDetailView 3D view", () => {
     );
   });
 });
+
+describe("PublicProductDetailView CTA source gating", () => {
+  const lastContentProps = () => mockContent.mock.calls[mockContent.mock.calls.length - 1][0];
+
+  it("hides the product CTA for a QR-origin session", () => {
+    window.history.replaceState(null, "", "/mi-negocio/pizzas/pizza?mk_source=qr");
+    renderView({ product });
+    expect(lastContentProps().showProductCta).toBe(false);
+  });
+
+  it("shows the product CTA for a normal public link", () => {
+    window.history.replaceState(null, "", "/mi-negocio/pizzas/pizza");
+    renderView({ product });
+    expect(lastContentProps().showProductCta).toBe(true);
+  });
+});

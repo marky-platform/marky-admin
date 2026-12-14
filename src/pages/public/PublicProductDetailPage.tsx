@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import BackButton from "../../components/BackButton";
 import LoadingSpinner from "../../components/LoadingSpinner";
@@ -16,6 +16,7 @@ import {
   VIEW_3D_PARAM,
   VIEW_3D_VALUE,
 } from "../../utils/publicUrls";
+import { peekSource } from "../../analytics/source";
 
 interface PublicProductDetailViewProps {
   businessId?: string;
@@ -37,6 +38,10 @@ export const PublicProductDetailView: React.FC<PublicProductDetailViewProps> = (
   const { data: profile } = usePublicBusinessProfile(businessId);
   // `?view=3d` (QR de escritorio) abre la galería directo en el modelo 3D.
   const [searchParams] = useSearchParams();
+  const source = useMemo(
+    () => (businessId ? peekSource(businessId) : "public_link"),
+    [businessId],
+  );
   const initialView =
     searchParams.get(VIEW_3D_PARAM) === VIEW_3D_VALUE ? "3d" : undefined;
 
@@ -105,6 +110,7 @@ export const PublicProductDetailView: React.FC<PublicProductDetailViewProps> = (
           galleryStickyTop={24}
           publicUrl={publicUrl}
           initialView={initialView}
+          showProductCta={source !== "qr"}
         />
       </Box>
     </Box>

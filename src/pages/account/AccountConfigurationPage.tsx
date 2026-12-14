@@ -4,6 +4,7 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import {
+  Alert,
   Box,
   Button,
   FormControlLabel,
@@ -588,7 +589,9 @@ const AccountConfigurationPage: React.FC = () => {
                         sx={{ fontSize: 14, color: "primary.main" }}
                       />
                       <Typography sx={{ fontSize: 12, color: "primary.main" }}>
-                        Negocio
+                        {data?.business_type === "entrepreneur"
+                          ? "Emprendedor"
+                          : "Negocio"}
                       </Typography>
                     </Box>
                   </Paper>
@@ -838,7 +841,7 @@ const AccountConfigurationPage: React.FC = () => {
             }
           }}
         >
-          {({ isSubmitting }) => (
+          {({ values, isSubmitting }) => (
             <Form>
               <Field
                 name="business_type"
@@ -858,6 +861,13 @@ const AccountConfigurationPage: React.FC = () => {
                   },
                 ]}
               />
+              {values.business_type !== data?.business_type &&
+                Boolean(homePageData?.headquarter_attributes?.length) && (
+                  <Alert severity="warning" sx={{ mt: 2 }}>
+                    Al guardar se quitarán los atributos seleccionados que no
+                    estén disponibles para el nuevo tipo de negocio.
+                  </Alert>
+                )}
               <Box mt={2} display="flex" justifyContent="flex-end" gap={2}>
                 <Button onClick={() => setOpenModal(null)}>Cancelar</Button>
                 <Button

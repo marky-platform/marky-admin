@@ -1,3 +1,4 @@
+import type { Attribute } from "./attributesService";
 import publicApi from "./publicAxios";
 import { PaginatedProductCategoriesResponse, PaginatedResponse } from "./types";
 import { SocialLink, BusinessLocation } from "./businessService";
@@ -15,7 +16,7 @@ export interface PublicBusinessProfile {
   description: string | null;
   categories: { id: number; name: string }[];
   profile_image: string | null;
-  headquarter_attributes: { id: number; name: string }[] | null;
+  headquarter_attributes: Attribute[] | null;
   locations: BusinessLocation[];
   business_type?: "commercial" | "entrepreneur";
 }

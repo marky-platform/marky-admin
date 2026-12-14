@@ -58,7 +58,15 @@ export const mapProductGridItem = (
 };
 
 export const mapProduct = (productData: any): Product => {
-  const { model_3d: model3dData, ...restProductData } = productData;
+  const {
+    model_3d: model3dData,
+    cta: publicCta = null,
+    cta_enabled: ctaEnabled,
+    cta_type: ctaType,
+    cta_label: ctaLabel,
+    cta_destination: ctaDestination,
+    ...restProductData
+  } = productData;
   return {
     ...restProductData,
     model3d: model3dData
@@ -78,6 +86,12 @@ export const mapProduct = (productData: any): Product => {
     allergens: parseAllergenIds(productData.allergens),
     presentation: productData.presentation ?? null,
     celiacInfo: productData.celiac_info ?? null,
+    ctaEnabled: publicCta ? true : Boolean(ctaEnabled),
+    ctaType: publicCta?.type ?? ctaType ?? undefined,
+    ctaLabel: publicCta?.label ?? ctaLabel ?? undefined,
+    ctaDestination:
+      publicCta?.destination ?? ctaDestination ?? undefined,
+    ctaMessage: publicCta?.message ?? undefined,
     multibuyOption: productData.multibuy_option,
     discountPercentage: productData.discount_percentage,
     promotionStartDate: productData.promotion_starts_at,

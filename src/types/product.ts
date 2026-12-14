@@ -81,6 +81,12 @@ export interface ProductAddon {
 export type AmountType = "units" | "weight" | "volume";
 export type AmountUnit = "g" | "kg" | "ml" | "l";
 export type DimensionShape = "round" | "rectangular";
+export type ProductCtaType = "whatsapp" | "external_link";
+export type ProductCtaLabel =
+  | "order_whatsapp"
+  | "interested"
+  | "more_info"
+  | "buy_now";
 
 // Forma persistida (versionada) del campo `presentation` del backend.
 export interface ProductPresentation {
@@ -174,6 +180,12 @@ export interface Product {
   celiacInfo?: CeliacInfo | null;
   presentationForm?: PresentationFormState;
   celiacForm?: CeliacFormState;
+  ctaEnabled?: boolean;
+  ctaType?: ProductCtaType;
+  ctaLabel?: ProductCtaLabel;
+  ctaDestination?: string;
+  /** Public API only: already formatted WhatsApp message. */
+  ctaMessage?: string;
   primaryPrice?: string;
   secondaryPrice?: string;
   /** Fully formatted primary price with discount coming from the backend (e.g. "PYG 60.000,00") */

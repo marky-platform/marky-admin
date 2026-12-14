@@ -11,6 +11,7 @@ import ProductDetailSpecs from "./ProductDetailSpecs";
 import ProductFoodInfo from "./ProductFoodInfo";
 import RelatedProducts from "./RelatedProducts";
 import ProductVariantsList from "./ProductVariantsList";
+import ProductDetailActions from "./ProductDetailActions";
 
 export const PRODUCT_INFO_MAX_WIDTH = 600;
 export const PRODUCT_PAGE_MAX_WIDTH = 1440;
@@ -33,6 +34,8 @@ const ProductDetailContent: React.FC<{
   publicUrl?: string;
   /** "3d" abre la galería en el modelo 3D (`?view=3d` en la página pública). */
   initialView?: "3d";
+  /** Public page only: QR-origin sessions intentionally hide the product CTA. */
+  showProductCta?: boolean;
 }> = ({
   product,
   readOnly = false,
@@ -40,6 +43,7 @@ const ProductDetailContent: React.FC<{
   galleryStickyTop,
   publicUrl,
   initialView,
+  showProductCta = false,
 }) => {
   return (
     <Box
@@ -90,6 +94,13 @@ const ProductDetailContent: React.FC<{
             <ProductDetailSpecs product={product} />
             <ProductDetailIngredients product={product} />
             <ProductDetailPricing product={product} />
+            {readOnly && (
+              <ProductDetailActions
+                product={product}
+                publicUrl={publicUrl}
+                showCta={showProductCta}
+              />
+            )}
           </Box>
 
           <ProductFoodInfo product={product} />

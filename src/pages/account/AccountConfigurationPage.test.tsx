@@ -20,8 +20,9 @@ jest.mock("../../hooks/useBusinessAccountInfo", () => ({
 jest.mock("../../hooks/useBusinessMutations", () => ({
   useUpdateBusinessAccountInfo: () => ({ mutateAsync: mockMutateAsync }),
 }));
+let mockHomePageData: Record<string, unknown> | undefined;
 jest.mock("../../hooks/useHomePageData", () => ({
-  useHomePageData: () => ({ data: undefined }),
+  useHomePageData: () => ({ data: mockHomePageData }),
 }));
 jest.mock("../../hooks/useCategories", () => ({
   useCategories: () => ({ categories: [] }),
@@ -130,5 +131,55 @@ describe("AccountConfigurationPage modals", () => {
         phone_number: "+595981000111",
       };
     }
+  });
+});
+
+describe("AccountConfigurationPage preview card", () => {
+  afterEach(() => {
+    mockAccountInfo = {
+      email: "negocio@test.com",
+      phone_number: "+595981000111",
+    };
+  });
+
+  it("shows the saved business type instead of a hardcoded label", () => {
+    mockAccountInfo = { ...mockAccountInfo, business_type: "entrepreneur" };
+    renderPage();
+
+    // Resumen de "Tipo de negocio" + tarjeta de previsualización.
+    expect(screen.getAllByText("Emprendedor")).toHaveLength(2);
+    expect(screen.queryByText("Negocio")).not.toBeInTheDocument();
+  });
+
+  it("shows 'Negocio' in the preview for commercial businesses", () => {
+    mockAccountInfo = { ...mockAccountInfo, business_type: "commercial" };
+    renderPage();
+
+    expect(screen.getByText("Negocio")).toBeInTheDocument();
+    expect(screen.queryByText("Emprendedor")).not.toBeInTheDocument();
+  });
+});
+
+describe("AccountConfigurationPage business type change", () => {
+  afterEach(() => {
+    mockHomePageData = undefined;
+    mockAccountInfo = {
+      email: "negocio@test.com",
+      phone_number: "+595981000111",
+    };
+  });
+
+  it("warns that incompatible attributes will be removed", () => {
+    mockAccountInfo = { ...mockAccountInfo, business_type: "commercial" };
+    mockHomePageData = { headquarter_attributes: [{ id: 1 }] };
+    renderPage();
+    fireEvent.click(screen.getAllByTestId("EditOutlinedIcon")[2]);
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText(/aun no cuenta con sucursal/));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /se quitarán los atributos/,
+    );
   });
 });

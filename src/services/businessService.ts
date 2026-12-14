@@ -1,3 +1,4 @@
+import type { Attribute } from "./attributesService";
 import api from "./axiosConfig";
 import { debouncePromise } from "../utils/debouncePromise";
 
@@ -135,7 +136,7 @@ export interface HomePageData {
   description: string | null;
   categories: Category[];
   profile_image: string;
-  headquarter_attributes: { id: number; name: string }[] | null;
+  headquarter_attributes: Attribute[] | null;
   locations: BusinessLocation[];
   business_type?: "commercial" | "entrepreneur";
 }

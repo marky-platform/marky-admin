@@ -17,6 +17,17 @@ export const visitSentKey = (businessId: string) =>
 const isVisible = () =>
   typeof document === "undefined" || document.visibilityState === "visible";
 
+// Indica si hay una sesión vigente (id válido y actividad dentro de los 30
+// minutos) sin crearla, renovarla ni tocar el almacenamiento.
+export const hasLiveSession = (
+  businessId: string,
+  now: number = Date.now(),
+): boolean => {
+  if (!isUuid(storageGet(sessionKey(businessId)))) return false;
+  const last = Number(storageGet(lastActivityKey(businessId)));
+  return Number.isFinite(last) && last > 0 && now - last <= SESSION_TIMEOUT_MS;
+};
+
 // Devuelve la sesión vigente del negocio y la renueva si pasaron más de 30
 // minutos desde la última actividad. La actividad solo se actualiza mientras
 // la pestaña está visible. La lectura es siempre fresca de localStorage, así
@@ -27,13 +38,10 @@ export const resolveSession = (
   now: number = Date.now(),
 ): { sessionId: string; isNew: boolean } => {
   const storedId = storageGet(sessionKey(businessId));
-  const last = Number(storageGet(lastActivityKey(businessId)));
-  const expired =
-    !Number.isFinite(last) || last <= 0 || now - last > SESSION_TIMEOUT_MS;
 
   let sessionId: string;
   let isNew = false;
-  if (isUuid(storedId) && !expired) {
+  if (isUuid(storedId) && hasLiveSession(businessId, now)) {
     sessionId = storedId;
   } else {
     sessionId = randomUuid();
@@ -58,12 +66,7 @@ export const touchSessionActivity = (
   now: number = Date.now(),
 ): boolean => {
   if (!isVisible()) return false;
-  const storedId = storageGet(sessionKey(businessId));
-  const last = Number(storageGet(lastActivityKey(businessId)));
-  if (!isUuid(storedId)) return false;
-  if (!Number.isFinite(last) || last <= 0 || now - last > SESSION_TIMEOUT_MS) {
-    return false;
-  }
+  if (!hasLiveSession(businessId, now)) return false;
   storageSet(lastActivityKey(businessId), String(now));
   return true;
 };

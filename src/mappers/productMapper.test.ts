@@ -132,6 +132,29 @@ describe("thumbnails (F-24)", () => {
 });
 
 describe("mapProduct", () => {
+  it("maps CTA fields without leaking duplicate snake_case keys", () => {
+    const result = mapProduct({
+      id: 1,
+      name: "Pizza",
+      cta_enabled: true,
+      cta_type: "whatsapp",
+      cta_label: "interested",
+      cta_destination: "595981111111",
+    }) as any;
+
+    expect(result).toMatchObject({
+      ctaEnabled: true,
+      ctaType: "whatsapp",
+      ctaLabel: "interested",
+      ctaDestination: "595981111111",
+    });
+    expect(result).not.toHaveProperty("cta");
+    expect(result).not.toHaveProperty("cta_enabled");
+    expect(result).not.toHaveProperty("cta_type");
+    expect(result).not.toHaveProperty("cta_label");
+    expect(result).not.toHaveProperty("cta_destination");
+  });
+
   it("maps model_3d to model3d without leaking the snake_case key", () => {
     const result = mapProduct({
       id: 1,
