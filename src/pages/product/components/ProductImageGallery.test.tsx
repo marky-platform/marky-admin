@@ -86,7 +86,7 @@ describe("ProductImageGallery video requirements tooltip", () => {
     setupForm();
     expect(
       screen.getByText(
-        /Agrega hasta 3 imágenes y 1 video\s+para presentar mejor tu producto\./,
+        /Agrega hasta 3 imágenes y 1 video para presentar mejor tu producto\./,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/H\.264/)).not.toBeInTheDocument();

@@ -241,7 +241,7 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
         </Typography>
       </Box>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Agrega hasta 3 imágenes y 1 video
+        Agrega hasta 3 imágenes y 1 video para presentar mejor tu producto.
         <Tooltip
           title={VIDEO_REQUIREMENTS_TOOLTIP}
           describeChild
@@ -260,8 +260,7 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
           >
             <InfoOutlinedIcon sx={{ fontSize: 18 }} />
           </IconButton>
-        </Tooltip>{" "}
-        para presentar mejor tu producto.
+        </Tooltip>
       </Typography>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext
