@@ -42,7 +42,7 @@
     "start": "react-scripts start",
     "build": "GENERATE_SOURCEMAP=false INLINE_RUNTIME_CHUNK=false react-scripts build",
     "test": "TZ=America/Asuncion react-scripts test",
-    "test:preview": "node --test api-tests/product-preview.test.js",
+    "test:preview": "node --test api-tests/product-preview.test.js api-tests/business-preview.test.js",
     "eject": "react-scripts eject",
     "lint": "eslint src --ext .ts,.tsx --max-warnings 0"
   },
