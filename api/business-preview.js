@@ -3,6 +3,7 @@ const {
   PREVIEW_CACHE_CONTROL,
   FALLBACK_CACHE_CONTROL,
   firstValue,
+  isValidBusinessId,
   plainText,
   compactText,
   absoluteHttpUrl,
@@ -45,7 +46,7 @@ const handler = async (request, response) => {
   const baseUrl = apiBaseUrl();
 
   let business = null;
-  if (requestedId && baseUrl) {
+  if (isValidBusinessId(requestedId) && baseUrl) {
     business = await fetchPublicJson(
       `${baseUrl}/public/business/${encodeURIComponent(requestedId)}/`,
     );

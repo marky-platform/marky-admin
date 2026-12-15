@@ -228,6 +228,28 @@ test("does not redirect when the URL is already the current one and uses it as c
   assert.match(result.body, /rel="canonical" href="https:\/\/marky\.one\/pasteleria\/especial-8f3k2z"/);
 });
 
+test("never calls the API for traversal-like business ids or paths", async () => {
+  process.env.PRODUCT_PREVIEW_API_URL = "https://api.marky.test/api/v1";
+  let called = false;
+  global.fetch = async () => {
+    called = true;
+    return { ok: true, json: async () => ({ name: "Otro", public_path: "x-8f3k2z" }) };
+  };
+  const cases = [
+    { businessId: "..", productPath: "especial-8f3k2z" },
+    { businessId: "a/b", productPath: "especial-8f3k2z" },
+    { businessId: "pasteleria", productPath: "../especial-8f3k2z" },
+    { businessId: "pasteleria", productPath: "a.b-8f3k2z" },
+  ];
+  for (const query of cases) {
+    const { response, result } = responseRecorder();
+    await previewHandler({ method: "GET", headers: { host: "marky.one" }, query }, response);
+    assert.equal(result.statusCode, 200, JSON.stringify(query));
+    assert.equal(result.headers["Cache-Control"], "no-store", JSON.stringify(query));
+  }
+  assert.equal(called, false);
+});
+
 test("skips the API for malformed paths and serves the generic preview", async () => {
   process.env.PRODUCT_PREVIEW_API_URL = "https://api.marky.test/api/v1";
   let called = false;

@@ -55,6 +55,13 @@ const requestOrigin = (request) => {
   return `${protocol}://${safeHost}`;
 };
 
+// Business ids are normalized to [a-z0-9_-] (sanitizeBusinessId); anything else
+// (`..`, slashes, dots) must never reach the backend URL, where it could be
+// normalized into a different public endpoint.
+const BUSINESS_ID_PATTERN = /^[a-z0-9_-]+$/i;
+const isValidBusinessId = (value) =>
+  typeof value === "string" && BUSINESS_ID_PATTERN.test(value);
+
 const renderPreviewHtml = ({
   ogType,
   title,
@@ -129,6 +136,7 @@ module.exports = {
   PREVIEW_CACHE_CONTROL: PRODUCT_CACHE_CONTROL,
   FALLBACK_CACHE_CONTROL,
   firstValue,
+  isValidBusinessId,
   escapeHtml,
   plainText,
   compactText,

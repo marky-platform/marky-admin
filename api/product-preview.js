@@ -3,6 +3,7 @@ const {
   PREVIEW_CACHE_CONTROL: PRODUCT_CACHE_CONTROL,
   FALLBACK_CACHE_CONTROL,
   firstValue,
+  isValidBusinessId,
   plainText,
   compactText,
   absoluteHttpUrl,
@@ -32,7 +33,7 @@ const buildPreviewHtml = ({ product, canonicalUrl, imageUrl }) =>
 
 // Mirror of products/public_codes.py: `<nombre-legible>-<codigo>` where the code
 // (6 chars, no look-alikes) follows the last hyphen.
-const PUBLIC_PATH_PATTERN = /^.+-[abcdefghjkmnpqrstuvwxyz23456789]{6}$/;
+const PUBLIC_PATH_PATTERN = /^[a-z0-9_-]+-[abcdefghjkmnpqrstuvwxyz23456789]{6}$/i;
 
 // Query params of the original request (analytics source, 3D view…) minus the
 // ones the rewrite adds, so a redirect never drops them.
@@ -64,7 +65,11 @@ const handler = async (request, response) => {
   const baseUrl = apiBaseUrl();
 
   let product = null;
-  if (businessId && PUBLIC_PATH_PATTERN.test(productPath || "") && baseUrl) {
+  if (
+    isValidBusinessId(businessId) &&
+    PUBLIC_PATH_PATTERN.test(productPath || "") &&
+    baseUrl
+  ) {
     product = await fetchPublicJson(
       `${baseUrl}/public/business/${encodeURIComponent(
         businessId,

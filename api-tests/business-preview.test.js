@@ -116,6 +116,23 @@ test("serves uncached generic metadata when the API fails or the business is unk
   }
 });
 
+test("never calls the API for ids that are not valid business ids (path traversal)", async () => {
+  process.env.PRODUCT_PREVIEW_API_URL = "https://api.marky.test/api/v1";
+  let called = false;
+  global.fetch = async () => {
+    called = true;
+    return { ok: true, json: async () => ({ business_name: "Otro" }) };
+  };
+  for (const businessId of ["..", ".", "a/b", "a b", "a?x=1", "a#b", "%2e%2e", ""]) {
+    const { response, result } = responseRecorder();
+    await previewHandler(request({ businessId }), response);
+    assert.equal(result.statusCode, 200, businessId);
+    assert.equal(result.headers["Cache-Control"], "no-store", businessId);
+    assert.match(result.body, /og:title" content="Marky"/, businessId);
+  }
+  assert.equal(called, false);
+});
+
 test("serves generic metadata when the API base URL is not configured", async () => {
   delete process.env.PRODUCT_PREVIEW_API_URL;
   const originalReact = process.env.REACT_APP_API_URL;
