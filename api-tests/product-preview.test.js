@@ -37,6 +37,7 @@ test("renders escaped product Open Graph metadata and the first image", async ()
   global.fetch = async () => ({
     ok: true,
     json: async () => ({
+      public_path: "especial-8f3k2z",
       name: 'Torta <Especial> & "Rica"',
       description: "Chocolate & crema",
       media: [
@@ -56,8 +57,7 @@ test("renders escaped product Open Graph metadata and the first image", async ()
       headers: { host: "marky.one", "x-forwarded-proto": "https" },
       query: {
         businessId: "pasteleria",
-        categorySlug: "tortas",
-        productSlug: "especial",
+        productPath: "especial-8f3k2z",
       },
     },
     response,
@@ -72,7 +72,7 @@ test("renders escaped product Open Graph metadata and the first image", async ()
   assert.match(result.body, /og:image" content="https:\/\/cdn\.marky\.test\/torta\.webp"/);
   assert.match(
     result.body,
-    /og:url" content="https:\/\/marky\.one\/pasteleria\/tortas\/especial"/,
+    /og:url" content="https:\/\/marky\.one\/pasteleria\/especial-8f3k2z"/,
   );
 });
 
@@ -89,8 +89,7 @@ test("falls back to generic Marky metadata when the product API fails", async ()
       headers: { host: "marky.one" },
       query: {
         businessId: "pasteleria",
-        categorySlug: "tortas",
-        productSlug: "especial",
+        productPath: "especial-8f3k2z",
       },
     },
     response,
@@ -121,14 +120,16 @@ const productRequest = (method = "GET") => ({
   headers: { host: "marky.one" },
   query: {
     businessId: "pasteleria",
-    categorySlug: "tortas",
-    productSlug: "especial",
+    productPath: "especial-8f3k2z",
   },
 });
 
 test("caches real product previews but never the generic fallback", async () => {
   process.env.PRODUCT_PREVIEW_API_URL = "https://api.marky.test/api/v1";
-  global.fetch = async () => ({ ok: true, json: async () => ({ name: "Torta" }) });
+  global.fetch = async () => ({
+    ok: true,
+    json: async () => ({ name: "Torta", public_path: "especial-8f3k2z" }),
+  });
   const ok = responseRecorder();
   await previewHandler(productRequest(), ok.response);
   assert.match(ok.result.headers["Cache-Control"], /s-maxage=300/);
@@ -162,7 +163,10 @@ test("aborts a slow product API and serves the uncached fallback", async () => {
 
 test("answers HEAD with headers only and rejects other methods", async () => {
   process.env.PRODUCT_PREVIEW_API_URL = "https://api.marky.test/api/v1";
-  global.fetch = async () => ({ ok: true, json: async () => ({ name: "Torta" }) });
+  global.fetch = async () => ({
+    ok: true,
+    json: async () => ({ name: "Torta", public_path: "especial-8f3k2z" }),
+  });
   const head = responseRecorder();
   await previewHandler(productRequest("HEAD"), head.response);
   assert.equal(head.result.statusCode, 200);
@@ -173,6 +177,76 @@ test("answers HEAD with headers only and rejects other methods", async () => {
   await previewHandler(productRequest("POST"), post.response);
   assert.equal(post.result.statusCode, 405);
   assert.equal(post.result.headers.Allow, "GET, HEAD");
+});
+
+test("answers a real 301 to the current URL when the readable name is stale, keeping the query", async () => {
+  process.env.PRODUCT_PREVIEW_API_URL = "https://api.marky.test/api/v1";
+  let requested;
+  global.fetch = async (url) => {
+    requested = url;
+    return {
+      ok: true,
+      json: async () => ({ name: "Torta nueva", public_path: "torta-nueva-8f3k2z" }),
+    };
+  };
+  const { response, result } = responseRecorder();
+  await previewHandler(
+    {
+      method: "GET",
+      headers: { host: "marky.one" },
+      query: {
+        businessId: "pasteleria",
+        productPath: "torta-vieja-8f3k2z",
+        mk_source: "ar_qr",
+        view: "3d",
+      },
+    },
+    response,
+  );
+
+  assert.equal(
+    requested,
+    "https://api.marky.test/api/v1/public/business/pasteleria/product-path/torta-vieja-8f3k2z/",
+  );
+  assert.equal(result.statusCode, 301);
+  assert.equal(
+    result.headers.Location,
+    "https://marky.one/pasteleria/torta-nueva-8f3k2z?mk_source=ar_qr&view=3d",
+  );
+});
+
+test("does not redirect when the URL is already the current one and uses it as canonical", async () => {
+  process.env.PRODUCT_PREVIEW_API_URL = "https://api.marky.test/api/v1";
+  global.fetch = async () => ({
+    ok: true,
+    json: async () => ({ name: "Torta", public_path: "especial-8f3k2z" }),
+  });
+  const { response, result } = responseRecorder();
+  await previewHandler(productRequest(), response);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.headers.Location, undefined);
+  assert.match(result.body, /rel="canonical" href="https:\/\/marky\.one\/pasteleria\/especial-8f3k2z"/);
+});
+
+test("skips the API for malformed paths and serves the generic preview", async () => {
+  process.env.PRODUCT_PREVIEW_API_URL = "https://api.marky.test/api/v1";
+  let called = false;
+  global.fetch = async () => {
+    called = true;
+    return { ok: true, json: async () => ({}) };
+  };
+  const { response, result } = responseRecorder();
+  await previewHandler(
+    {
+      method: "GET",
+      headers: { host: "marky.one" },
+      query: { businessId: "pasteleria", productPath: "sin-codigo-valido-X" },
+    },
+    response,
+  );
+  assert.equal(called, false);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.headers["Cache-Control"], "no-store");
 });
 
 test("vercel.json only sends crawler requests for canonical product URLs", () => {
@@ -188,12 +262,15 @@ test("vercel.json only sends crawler requests for canonical product URLs", () =>
   const route = new RegExp(`^${source}/?$`, "i");
   const userAgent = new RegExp(rewrite.has[0].value);
 
-  assert.ok(route.test("/pasteleria/tortas/especial"));
+  assert.ok(route.test("/pasteleria/especial-8f3k2z"));
+  assert.ok(route.test("/pasteleria/panetone-de-chocolate-8f3k2z"));
   assert.ok(!route.test("/reset-password/abc/token-123"));
   assert.ok(!route.test("/product/edit/12"));
+  assert.ok(!route.test("/product/12"));
+  assert.ok(!route.test("/account/configuration"));
   assert.ok(!route.test("/pasteleria/product/12"));
-  assert.ok(!route.test("/pasteleria/tortas"));
-  assert.ok(!route.test("/pasteleria/tortas/especial/extra"));
+  assert.ok(!route.test("/pasteleria"));
+  assert.ok(!route.test("/pasteleria/especial-8f3k2z/extra"));
 
   assert.ok(userAgent.test("WhatsApp/2.23.20.0 A"));
   assert.ok(userAgent.test("facebookexternalhit/1.1"));
@@ -205,6 +282,6 @@ test("vercel.json only sends crawler requests for canonical product URLs", () =>
   );
   assert.match(
     rewrite.destination,
-    /businessId=:businessId&categorySlug=:categorySlug&productSlug=:productSlug/,
+    /businessId=:businessId&productPath=:productPath/,
   );
 });

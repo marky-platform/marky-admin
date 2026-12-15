@@ -333,62 +333,40 @@ describe("mapCategoryWithProducts", () => {
   });
 });
 
-describe("slug mapping", () => {
-  it("mapProductGridItem keeps the product slug and the given category slug", () => {
-    const result = mapProductGridItem({ id: 1, name: "Pizza", slug: "pizza" }, "salados");
-    expect(result.slug).toBe("pizza");
-    expect(result.categorySlug).toBe("salados");
+describe("public path mapping", () => {
+  it("mapProductGridItem keeps the public code and path", () => {
+    const result = mapProductGridItem({
+      id: 1,
+      name: "Pizza",
+      public_code: "8f3k2z",
+      public_path: "pizza-8f3k2z",
+    });
+    expect(result.publicCode).toBe("8f3k2z");
+    expect(result.publicPath).toBe("pizza-8f3k2z");
   });
 
-  it("mapProductGridItem tolerates a null slug", () => {
-    expect(mapProductGridItem({ id: 1, name: "Pizza", slug: null }).slug).toBeNull();
-    expect(mapProductGridItem({ id: 1, name: "Pizza" }).slug).toBeNull();
+  it("mapProductGridItem tolerates a missing public path", () => {
+    expect(mapProductGridItem({ id: 1, name: "Pizza" }).publicPath).toBeNull();
   });
 
-  it("mapProduct derives categorySlug from category.slug", () => {
+  it("mapProduct keeps the public code and path", () => {
     const result = mapProduct({
       id: 1,
-      slug: "pizza",
-      category: { id: 2, name: "Salados", slug: "salados" },
+      public_code: "8f3k2z",
+      public_path: "pizza-8f3k2z",
+      category: null,
     });
-    expect(result.slug).toBe("pizza");
-    expect(result.categorySlug).toBe("salados");
+    expect(result.publicCode).toBe("8f3k2z");
+    expect(result.publicPath).toBe("pizza-8f3k2z");
   });
 
-  it("mapProduct uses sin-categoria when the product has no category", () => {
-    const result = mapProduct({ id: 1, slug: "pizza", category: null });
-    expect(result.categorySlug).toBe("sin-categoria");
-  });
-
-  it("mapProduct keeps null slugs as null", () => {
-    const result = mapProduct({
-      id: 1,
-      slug: null,
-      category: { id: 2, name: "Salados", slug: null },
-    });
-    expect(result.slug).toBeNull();
-    expect(result.categorySlug).toBeNull();
-  });
-
-  it("mapCategoryWithProducts propagates the category slug to its products", () => {
+  it("mapCategoryWithProducts maps each product's public path", () => {
     const result = mapCategoryWithProducts({
       id: 2,
       name: "Salados",
-      slug: "salados",
-      products: [{ id: 1, name: "Pizza", slug: "pizza" }],
+      products: [{ id: 1, name: "Pizza", public_path: "pizza-8f3k2z" }],
     });
-    expect(result.slug).toBe("salados");
-    expect(result.products[0].categorySlug).toBe("salados");
-  });
-
-  it("mapCategoryWithProducts handles the uncategorized group", () => {
-    const result = mapCategoryWithProducts({
-      id: null,
-      name: "Sin categoría",
-      slug: "sin-categoria",
-      products: [{ id: 1, name: "Pizza", slug: "pizza" }],
-    });
-    expect(result.products[0].categorySlug).toBe("sin-categoria");
+    expect(result.products[0].publicPath).toBe("pizza-8f3k2z");
   });
 });
 
@@ -398,7 +376,8 @@ describe("contrato con ProductLiteSerializer (F-33)", () => {
   const backendItem = {
     id: 7,
     name: "Pizza",
-    slug: "pizza",
+    public_code: "8f3k2z",
+    public_path: "pizza-8f3k2z",
     description: "d",
     price: "50000.00",
     isFavorite: true,
@@ -418,7 +397,7 @@ describe("contrato con ProductLiteSerializer (F-33)", () => {
   };
 
   it("mapea isFavorite/isRecommended reales y la miniatura", () => {
-    const result = mapProductGridItem(backendItem, "pizzas");
+    const result = mapProductGridItem(backendItem);
     expect(result).toMatchObject({
       id: 7,
       isFavorite: true,
@@ -427,7 +406,6 @@ describe("contrato con ProductLiteSerializer (F-33)", () => {
       primaryPrice: "PYG 50.000",
       promotionStatus: "inactive",
       is_available: true,
-      categorySlug: "pizzas",
     });
   });
 });

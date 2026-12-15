@@ -199,8 +199,7 @@ export const PublicProductGrid: React.FC<PublicProductGridProps> = ({
               navigate(
                 getPublicProductPath({
                   businessId,
-                  categorySlug: product.categorySlug,
-                  productSlug: product.slug,
+                  publicPath: product.publicPath,
                   productId: product.id,
                 }),
               )

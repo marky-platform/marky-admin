@@ -32,8 +32,7 @@ const RelatedProducts: React.FC<RelatedProductsProps> = ({
       businessId
         ? getPublicProductPath({
             businessId,
-            categorySlug: category.slug ?? related.categorySlug,
-            productSlug: related.slug,
+            publicPath: related.publicPath,
             productId: related.id,
           })
         : ROUTES.PRODUCT_DETAIL.replace(":id", String(related.id)),

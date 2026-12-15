@@ -154,14 +154,13 @@ describe("RelatedProducts", () => {
     );
   });
 
-  it("navigates to the canonical URL when the products have slugs", async () => {
+  it("navigates to the canonical URL when the products have a public path", async () => {
     mockedPublicCatalog.mockResolvedValue({
       ...catalogOf([]),
       results: [
         {
           ...catalogOf([]).results[0],
-          slug: "bebidas",
-          products: [{ ...gridItem(2, "Latte"), slug: "latte" }],
+          products: [{ ...gridItem(2, "Latte"), publicPath: "latte-8f3k2z" }],
         },
       ],
     });
@@ -171,7 +170,7 @@ describe("RelatedProducts", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("location")).toHaveTextContent(
-        "/dulce-momento/bebidas/latte",
+        "/dulce-momento/latte-8f3k2z",
       ),
     );
   });

@@ -1,9 +1,15 @@
 import { Box } from "@mui/material";
 import React, { useEffect, useMemo } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import BackRow from "../../components/BackRow";
 import LoadingSpinner from "../../components/LoadingSpinner";
-import usePublicProductBySlug from "../../hooks/usePublicProductBySlug";
+import usePublicProductByPath from "../../hooks/usePublicProductByPath";
 import { Product } from "../../types/product";
 import usePublicBusinessProfile from "../../hooks/usePublicBusinessProfile";
 import ProductDetailContent, {
@@ -13,6 +19,7 @@ import PublicNotFound from "./components/PublicNotFound";
 import { useProductAnalytics } from "../../analytics/hooks";
 import {
   getProductPublicUrlIfActive,
+  getPublicProductPath,
   VIEW_3D_PARAM,
   VIEW_3D_VALUE,
 } from "../../utils/publicUrls";
@@ -116,18 +123,38 @@ export const PublicProductDetailView: React.FC<
   );
 };
 
-// Canonical public detail — marky.one/<businessId>/<categorySlug>/<productSlug>.
+// Canonical public detail — marky.one/<businessId>/<nombre-legible>-<codigo>.
+// El producto se resuelve por el código; si el nombre de la URL quedó viejo
+// (renombre posterior) se reemplaza por la ruta vigente conservando query y
+// hash (origen de analítica, `?view=3d`). Los rastreadores reciben el 301 real
+// en la función de Vercel; esto cubre la navegación en el navegador.
 const PublicProductDetailPage: React.FC = () => {
-  const { businessId, categorySlug, productSlug } = useParams<{
+  const { businessId, productPath } = useParams<{
     businessId: string;
-    categorySlug: string;
-    productSlug: string;
+    productPath: string;
   }>();
+  const location = useLocation();
   const {
     data: product,
     isLoading,
     error,
-  } = usePublicProductBySlug(businessId, categorySlug, productSlug);
+  } = usePublicProductByPath(businessId, productPath);
+
+  if (businessId && product?.publicPath && product.publicPath !== productPath) {
+    return (
+      <Navigate
+        replace
+        to={{
+          pathname: getPublicProductPath({
+            businessId,
+            publicPath: product.publicPath,
+          }),
+          search: location.search,
+          hash: location.hash,
+        }}
+      />
+    );
+  }
   return (
     <PublicProductDetailView
       businessId={businessId}

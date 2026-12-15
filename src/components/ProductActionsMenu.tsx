@@ -29,13 +29,11 @@ import { ShowNotification } from "../utils/utils";
 export interface ProductCategoryRef {
   id: number | null;
   name: string;
-  slug?: string | null;
 }
 
 export interface ProductActionsMenuProduct {
   id?: string | number;
-  slug?: string | null;
-  categorySlug?: string | null;
+  publicPath?: string | null;
   is_available?: boolean;
   is_active?: boolean;
 }
@@ -91,8 +89,7 @@ function ProductActionsMenu<P extends ProductActionsMenuProduct>({
       await navigator.clipboard.writeText(
         getPublicProductUrl({
           businessId,
-          categorySlug: product.categorySlug ?? currentCategory?.slug,
-          productSlug: product.slug,
+          publicPath: product.publicPath,
           productId: product.id,
         }),
       );

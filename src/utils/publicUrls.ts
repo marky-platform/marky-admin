@@ -1,29 +1,25 @@
-export const UNCATEGORIZED_SLUG = "sin-categoria";
-
 interface PublicProductPathParams {
   businessId: string;
-  categorySlug?: string | null;
-  productSlug?: string | null;
+  /** Último segmento canónico `<nombre-legible>-<codigo>` (API `public_path`). */
+  publicPath?: string | null;
   productId?: string | number | null;
 }
 
-// Ruta pública canónica de un producto: `/<businessId>/<categorySlug>/<productSlug>`
-// (`sin-categoria` si no tiene categoría; lo resuelve el mapper). Si falta
-// algún slug (filas creadas durante un deploy) cae a la ruta legada
-// `/<businessId>/product/<id>`, que sigue siendo válida.
+// Ruta pública canónica de un producto: `/<businessId>/<nombre-legible>-<codigo>`.
+// Sin categoría: el código identifica al producto de por vida y el prefijo solo
+// decora (si queda viejo, la página redirige a la ruta vigente). Si falta el
+// segmento cae a la ruta legada `/<businessId>/product/<id>`, que sigue siendo
+// válida. Única fuente para menú, ficha, relacionados, catálogo y QR.
 export const getPublicProductPath = ({
   businessId,
-  categorySlug,
-  productSlug,
+  publicPath,
   productId,
 }: PublicProductPathParams): string => {
   const business = encodeURIComponent(businessId);
-  if (!productSlug || !categorySlug) {
+  if (!publicPath) {
     return `/${business}/product/${encodeURIComponent(String(productId ?? ""))}`;
   }
-  return `/${business}/${encodeURIComponent(categorySlug)}/${encodeURIComponent(
-    productSlug,
-  )}`;
+  return `/${business}/${encodeURIComponent(publicPath)}`;
 };
 
 // Enlace público (sin sesión) de un producto. Usa el origen actual para que
@@ -37,8 +33,7 @@ export const getPublicProductUrl = (params: PublicProductPathParams): string =>
 export const getProductPublicUrlIfActive = (
   product: {
     is_active?: boolean;
-    categorySlug?: string | null;
-    slug?: string | null;
+    publicPath?: string | null;
     id?: string | number | null;
   },
   businessId?: string | null,
@@ -47,8 +42,7 @@ export const getProductPublicUrlIfActive = (
     ? undefined
     : getPublicProductUrl({
         businessId,
-        categorySlug: product.categorySlug,
-        productSlug: product.slug,
+        publicPath: product.publicPath,
         productId: product.id,
       });
 

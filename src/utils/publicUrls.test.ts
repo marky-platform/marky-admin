@@ -6,56 +6,31 @@ import {
 } from "./publicUrls";
 
 describe("getPublicProductPath", () => {
-  it("builds the canonical path from business, category and product slugs", () => {
+  it("builds the canonical path without category from the business and the public path", () => {
     expect(
       getPublicProductPath({
         businessId: "dulce-momento",
-        categorySlug: "postres",
-        productSlug: "torta-de-limon",
+        publicPath: "torta-de-limon-8f3k2z",
         productId: 42,
       }),
-    ).toBe("/dulce-momento/postres/torta-de-limon");
-  });
-
-  it("builds the uncategorized path from the mapper's sin-categoria slug", () => {
-    expect(
-      getPublicProductPath({
-        businessId: "dulce-momento",
-        categorySlug: "sin-categoria",
-        productSlug: "galleta",
-        productId: 1,
-      }),
-    ).toBe("/dulce-momento/sin-categoria/galleta");
-  });
-
-  it("falls back to the legacy path when the category slug is missing", () => {
-    expect(
-      getPublicProductPath({
-        businessId: "dulce-momento",
-        categorySlug: null,
-        productSlug: "galleta",
-        productId: 1,
-      }),
-    ).toBe("/dulce-momento/product/1");
+    ).toBe("/dulce-momento/torta-de-limon-8f3k2z");
   });
 
   it("encodes every segment", () => {
     expect(
       getPublicProductPath({
         businessId: "a b",
-        categorySlug: "c/d",
-        productSlug: "e?f",
+        publicPath: "e?f-8f3k2z",
         productId: 1,
       }),
-    ).toBe("/a%20b/c%2Fd/e%3Ff");
+    ).toBe("/a%20b/e%3Ff-8f3k2z");
   });
 
-  it("falls back to the legacy path when the product has no slug", () => {
+  it("falls back to the legacy path when the product has no public path", () => {
     expect(
       getPublicProductPath({
         businessId: "dulce-momento",
-        categorySlug: "postres",
-        productSlug: null,
+        publicPath: null,
         productId: 42,
       }),
     ).toBe("/dulce-momento/product/42");
@@ -70,14 +45,13 @@ describe("getPublicProductUrl", () => {
     expect(
       getPublicProductUrl({
         businessId: "dulce-momento",
-        categorySlug: "postres",
-        productSlug: "torta",
+        publicPath: "torta-8f3k2z",
         productId: 42,
       }),
-    ).toBe(`${window.location.origin}/dulce-momento/postres/torta`);
+    ).toBe(`${window.location.origin}/dulce-momento/torta-8f3k2z`);
   });
 
-  it("uses the legacy path when there is no product slug", () => {
+  it("uses the legacy path when there is no public path", () => {
     expect(
       getPublicProductUrl({ businessId: "dulce-momento", productId: 42 }),
     ).toBe(`${window.location.origin}/dulce-momento/product/42`);
@@ -99,11 +73,11 @@ describe("getPublicBusinessUrl", () => {
 });
 
 describe("getProductPublicUrlIfActive", () => {
-  const product = { id: 3, slug: "pizza", categorySlug: "platos", is_active: true };
+  const product = { id: 3, publicPath: "pizza-8f3k2z", is_active: true };
 
   it("returns the public URL for active products", () => {
     expect(getProductPublicUrlIfActive(product, "biz")).toBe(
-      `${window.location.origin}/biz/platos/pizza`,
+      `${window.location.origin}/biz/pizza-8f3k2z`,
     );
   });
 

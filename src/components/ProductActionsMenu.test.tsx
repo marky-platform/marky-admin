@@ -85,9 +85,9 @@ describe("ProductActionsMenu: Copiar URL", () => {
     });
   });
 
-  it("copies the canonical link when the product has slugs", async () => {
+  it("copies the canonical link when the product has a public path", async () => {
     mockedAccountInfo.mockResolvedValue({ business_id: "dulce-momento" });
-    renderMenu(42, { slug: "torta", categorySlug: "postres" });
+    renderMenu(42, { publicPath: "torta-8f3k2z" });
     await waitFor(() => expect(mockedAccountInfo).toHaveBeenCalled());
     await screen.findByRole("button");
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -96,7 +96,7 @@ describe("ProductActionsMenu: Copiar URL", () => {
 
     await waitFor(() =>
       expect(writeText).toHaveBeenCalledWith(
-        `${window.location.origin}/dulce-momento/postres/torta`,
+        `${window.location.origin}/dulce-momento/torta-8f3k2z`,
       ),
     );
   });
