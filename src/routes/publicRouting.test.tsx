@@ -41,13 +41,13 @@ describe("public routing precedence", () => {
     ["/account/configuration", ROUTES.ACCOUNT_CONFIGURATION],
     ["/reset-password/uid/token", ROUTES.NEW_PASSWORD],
     ["/dulce-momento/product/42", ROUTES.PUBLIC_PRODUCT_DETAIL],
-    ["/dulce-momento/postres/torta", ROUTES.PUBLIC_PRODUCT_CANONICAL],
-    ["/dulce-momento/sin-categoria/torta", ROUTES.PUBLIC_PRODUCT_CANONICAL],
+    ["/dulce-momento/torta-8f3k2z", ROUTES.PUBLIC_PRODUCT_CANONICAL],
+    ["/dulce-momento/panetone-de-chocolate-8f3k2z", ROUTES.PUBLIC_PRODUCT_CANONICAL],
   ])("%s resolves to %s", (pathname, expected) => {
     expect(matched(pathname)).toBe(expected);
   });
 
-  it("the static `product` segment beats :categorySlug regardless of order", () => {
+  it("the static `product` segment beats :productPath regardless of order", () => {
     const reversed = [ROUTES.PUBLIC_PRODUCT_CANONICAL, ROUTES.PUBLIC_PRODUCT_DETAIL];
     const result = matchRoutes(
       reversed.map((path) => ({ path })),

@@ -14,7 +14,8 @@ import {
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import CollectionsIcon from "@mui/icons-material/Collections";
-import { Box, Typography } from "@mui/material";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { useFormikContext } from "formik";
 import React from "react";
 import ImageCropModal from "../../../components/ImageCropModal";
@@ -32,6 +33,11 @@ interface ProductImageGalleryProps {
   uploadProgress?: number | null;
   isSaving?: boolean;
 }
+
+// Texto largo del tooltip junto a "1 video": formato aceptado y la ruta de
+// iPhone para obtenerlo (el rechazo del códec usa un mensaje propio, videoCodec.ts).
+const VIDEO_REQUIREMENTS_TOOLTIP =
+  "El video debe ser MP4 o MOV en H.264. En iPhone: Ajustes > Cámara > Formatos > «Más compatible».";
 
 const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
   uploadProgress = null,
@@ -236,8 +242,25 @@ const ProductImageGallery: React.FC<ProductImageGalleryProps> = ({
       </Box>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
         Agrega hasta 3 imágenes y 1 video para presentar mejor tu producto.
-        El video debe ser MP4 o MOV en H.264 (en iPhone: Ajustes &gt; Cámara &gt;
-        Formatos &gt; «Más compatible»).
+        <Tooltip
+          title={VIDEO_REQUIREMENTS_TOOLTIP}
+          describeChild
+          arrow
+          placement="top"
+          // Mouse: hover. Teclado: foco (Esc cierra). Móvil: un toque lo abre
+          // al instante (sin la pulsación larga de 700 ms de MUI) y se oculta solo.
+          enterTouchDelay={0}
+          leaveTouchDelay={6000}
+        >
+          <IconButton
+            type="button"
+            size="small"
+            aria-label="Requisitos del video"
+            sx={{ p: 0.5, ml: 0.5, mt: "-2px", verticalAlign: "middle" }}
+          >
+            <InfoOutlinedIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        </Tooltip>
       </Typography>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext

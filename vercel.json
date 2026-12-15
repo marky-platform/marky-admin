@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/:businessId((?!(?:reset-password|product)/)[^/]+)/:categorySlug((?!product/)[^/]+)/:productSlug",
+      "source": "/:businessId((?!(?:reset-password|product|account)/)[^/]+)/:productPath([^/]+)",
       "has": [
         {
           "type": "header",
@@ -10,7 +10,18 @@
           "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Viber|Embedly).*$"
         }
       ],
-      "destination": "/api/product-preview?businessId=:businessId&categorySlug=:categorySlug&productSlug=:productSlug"
+      "destination": "/api/product-preview?businessId=:businessId&productPath=:productPath"
+    },
+    {
+      "source": "/:businessId((?!(?:login|logout|register|verify-email|recover-password|reset-password|configuration|account|home|product|api)(?:/|$))[^/.]+)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Viber|Embedly).*$"
+        }
+      ],
+      "destination": "/api/business-preview?businessId=:businessId"
     },
     {
       "source": "/(.*)",

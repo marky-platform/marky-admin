@@ -52,41 +52,39 @@ describe("LegacyPublicProductRedirect", () => {
     mockedGet.mockResolvedValue({
       id: 42,
       name: "Torta",
-      slug: "torta",
-      categorySlug: "postres",
+      publicPath: "torta-8f3k2z",
     });
     const router = setup();
 
     await waitFor(() =>
       expect(screen.getByTestId("canonical")).toHaveTextContent(
-        "/dulce-momento/postres/torta",
+        "/dulce-momento/torta-8f3k2z",
       ),
     );
     expect(mockedGet).toHaveBeenCalledWith("dulce-momento", 42);
     expect(router.state.historyAction).toBe("REPLACE");
     // Only one entry: the legacy URL is no longer in the history.
-    expect(router.state.location.pathname).toBe("/dulce-momento/postres/torta");
+    expect(router.state.location.pathname).toBe("/dulce-momento/torta-8f3k2z");
     await router.navigate(-1).catch(() => undefined);
-    expect(router.state.location.pathname).toBe("/dulce-momento/postres/torta");
+    expect(router.state.location.pathname).toBe("/dulce-momento/torta-8f3k2z");
   });
 
-  it("uses sin-categoria for products without a category", async () => {
+  it("keeps the query string and hash (analytics source, 3D view)", async () => {
     mockedGet.mockResolvedValue({
       id: 42,
       name: "Torta",
-      slug: "torta",
-      categorySlug: "sin-categoria",
+      publicPath: "torta-8f3k2z",
     });
-    setup();
+    const router = setup("/dulce-momento/product/42?mk_source=ar_qr&view=3d#x");
     await waitFor(() =>
-      expect(screen.getByTestId("canonical")).toHaveTextContent(
-        "/dulce-momento/sin-categoria/torta",
-      ),
+      expect(router.state.location.pathname).toBe("/dulce-momento/torta-8f3k2z"),
     );
+    expect(router.state.location.search).toBe("?mk_source=ar_qr&view=3d");
+    expect(router.state.location.hash).toBe("#x");
   });
 
-  it("renders the detail from the id fetch when the product has no slug", async () => {
-    mockedGet.mockResolvedValue({ id: 42, name: "Torta", slug: null, categorySlug: null });
+  it("renders the detail from the id fetch when the product has no public path", async () => {
+    mockedGet.mockResolvedValue({ id: 42, name: "Torta", publicPath: null });
     const router = setup();
     await waitFor(() =>
       expect(screen.getByTestId("detail")).toHaveTextContent("detalle:Torta"),

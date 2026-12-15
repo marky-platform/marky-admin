@@ -9,7 +9,7 @@ jest.mock("../../hooks/usePublicBusinessProfile", () => ({
   __esModule: true,
   default: () => ({ data: { business_name: "Mi Negocio" } }),
 }));
-jest.mock("../../hooks/usePublicProductBySlug", () => ({
+jest.mock("../../hooks/usePublicProductByPath", () => ({
   __esModule: true,
   default: () => ({}),
 }));
@@ -46,7 +46,7 @@ afterEach(() => jest.useRealTimers());
 
 describe("PublicProductDetailView analytics", () => {
   it("deep link without visiting the catalog emits exactly one catalog_visit, plus the open", () => {
-    window.history.replaceState(null, "", "/mi-negocio/pizzas/pizza?mk_source=qr");
+    window.history.replaceState(null, "", "/mi-negocio/pizza-8f3k2z?mk_source=qr");
     renderView({ product });
     tick(1500);
     expect(types().filter((t) => t === "catalog_visit")).toHaveLength(1);
@@ -83,22 +83,22 @@ describe("PublicProductDetailView analytics", () => {
 
 describe("PublicProductDetailView 3D view", () => {
   const lastContentProps = () => mockContent.mock.calls[mockContent.mock.calls.length - 1][0];
-  const slugged = { ...product, slug: "pizza", categorySlug: "pizzas", is_active: true };
+  const withPath = { ...product, publicPath: "pizza-8f3k2z", is_active: true };
 
   it("passes initialView='3d' from ?view=3d", () => {
-    renderView({ product: slugged }, ["/mi-negocio/pizzas/pizza?view=3d"]);
+    renderView({ product: withPath }, ["/mi-negocio/pizza-8f3k2z?view=3d"]);
     expect(lastContentProps().initialView).toBe("3d");
   });
 
   it("passes no initialView without the param", () => {
-    renderView({ product: slugged }, ["/mi-negocio/pizzas/pizza"]);
+    renderView({ product: withPath }, ["/mi-negocio/pizza-8f3k2z"]);
     expect(lastContentProps().initialView).toBeUndefined();
   });
 
   it("passes the canonical public URL for the QR", () => {
-    renderView({ product: slugged });
+    renderView({ product: withPath });
     expect(lastContentProps().publicUrl).toBe(
-      `${window.location.origin}/mi-negocio/pizzas/pizza`,
+      `${window.location.origin}/mi-negocio/pizza-8f3k2z`,
     );
   });
 });
@@ -107,7 +107,7 @@ describe("PublicProductDetailView CTA source gating", () => {
   const lastContentProps = () => mockContent.mock.calls[mockContent.mock.calls.length - 1][0];
 
   it("hides the product CTA for a QR-origin session", () => {
-    window.history.replaceState(null, "", "/mi-negocio/pizzas/pizza?mk_source=qr");
+    window.history.replaceState(null, "", "/mi-negocio/pizza-8f3k2z?mk_source=qr");
     renderView({ product });
     expect(lastContentProps().showProductCta).toBe(false);
   });

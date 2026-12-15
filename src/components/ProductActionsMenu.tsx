@@ -13,6 +13,7 @@ import { SxProps, Theme } from "@mui/material/styles";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import ShareIcon from "@mui/icons-material/Share";
 import FileCopyIcon from "@mui/icons-material/FileCopy";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -24,18 +25,18 @@ import { useUpdateProductAvailability } from "../hooks/useProductMutations";
 import useDuplicateProduct from "../hooks/useDuplicateProduct";
 import { useBusinessAccountInfo } from "../hooks/useBusinessAccountInfo";
 import { getPublicProductUrl } from "../utils/publicUrls";
+import { shareUrl } from "../utils/shareUrl";
 import { ShowNotification } from "../utils/utils";
 
 export interface ProductCategoryRef {
   id: number | null;
   name: string;
-  slug?: string | null;
 }
 
 export interface ProductActionsMenuProduct {
   id?: string | number;
-  slug?: string | null;
-  categorySlug?: string | null;
+  name?: string;
+  publicPath?: string | null;
   is_available?: boolean;
   is_active?: boolean;
 }
@@ -78,9 +79,37 @@ function ProductActionsMenu<P extends ProductActionsMenuProduct>({
   };
   const handleClose = () => setAnchorEl(null);
 
-  const handleCopyUrl = async () => {
+  // Mismo enlace para Copiar y Compartir (y el de la ficha): una sola fuente.
+  const getProductPublicLink = (): string | undefined => {
     const businessId = accountInfo?.business_id;
     if (!businessId || product.id === undefined || product.id === null) {
+      return undefined;
+    }
+    return getPublicProductUrl({
+      businessId,
+      publicPath: product.publicPath,
+      productId: product.id,
+    });
+  };
+
+  // Sin `await` previo: `navigator.share` exige la activación del usuario del
+  // clic, así que se invoca directamente desde el evento del menú.
+  const handleShare = () => {
+    const link = getProductPublicLink();
+    if (!link) {
+      ShowNotification({
+        message: "No se pudo compartir el enlace",
+        type: "error",
+      });
+      return;
+    }
+    void shareUrl(link, product.name ?? "");
+    handleClose();
+  };
+
+  const handleCopyUrl = async () => {
+    const link = getProductPublicLink();
+    if (!link) {
       ShowNotification({
         message: "No se pudo copiar el enlace",
         type: "error",
@@ -88,14 +117,7 @@ function ProductActionsMenu<P extends ProductActionsMenuProduct>({
       return;
     }
     try {
-      await navigator.clipboard.writeText(
-        getPublicProductUrl({
-          businessId,
-          categorySlug: product.categorySlug ?? currentCategory?.slug,
-          productSlug: product.slug,
-          productId: product.id,
-        }),
-      );
+      await navigator.clipboard.writeText(link);
       ShowNotification({ message: "Enlace copiado", type: "success" });
       handleClose();
     } catch {
@@ -191,6 +213,16 @@ function ProductActionsMenu<P extends ProductActionsMenuProduct>({
         >
           <ContentCopyIcon fontSize="small" sx={{ mr: 4 }} />
           Copiar URL
+        </MenuItem>
+        <MenuItem
+          onClick={(event: React.MouseEvent<HTMLLIElement>) => {
+            event.stopPropagation();
+            handleShare();
+          }}
+          sx={{ py: 4, borderRadius: 2 }}
+        >
+          <ShareIcon fontSize="small" sx={{ mr: 4 }} />
+          Compartir
         </MenuItem>
         <MenuItem
           onClick={(event: React.MouseEvent<HTMLLIElement>) => {

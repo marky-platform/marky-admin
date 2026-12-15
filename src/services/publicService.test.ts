@@ -1,5 +1,5 @@
 import publicApi from "./publicAxios";
-import { getPublicCategories, getPublicProductBySlug } from "./publicService";
+import { getPublicCategories, getPublicProductByPath } from "./publicService";
 
 jest.mock("./publicAxios", () => ({
   __esModule: true,
@@ -8,26 +8,27 @@ jest.mock("./publicAxios", () => ({
 
 const mockedGet = publicApi.get as jest.Mock;
 
-describe("getPublicProductBySlug", () => {
+describe("getPublicProductByPath", () => {
   it("requests the canonical endpoint and maps the product", async () => {
     mockedGet.mockResolvedValue({
       data: {
         id: 5,
         name: "Torta",
-        slug: "torta",
-        category: { id: 2, name: "Postres", slug: "postres" },
+        public_code: "8f3k2z",
+        public_path: "torta-8f3k2z",
+        category: { id: 2, name: "Postres" },
       },
     });
 
-    const product = await getPublicProductBySlug("dulce momento", "postres", "torta");
+    const product = await getPublicProductByPath("dulce momento", "torta-8f3k2z");
 
     expect(mockedGet).toHaveBeenCalledWith(
       expect.stringMatching(
-        /\/public\/business\/dulce%20momento\/categories\/postres\/products\/torta\/$/,
+        /\/public\/business\/dulce%20momento\/product-path\/torta-8f3k2z\/$/,
       ),
     );
-    expect(product.slug).toBe("torta");
-    expect(product.categorySlug).toBe("postres");
+    expect(product.publicCode).toBe("8f3k2z");
+    expect(product.publicPath).toBe("torta-8f3k2z");
   });
 });
 

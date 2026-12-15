@@ -250,19 +250,17 @@ describe("PublicProductGrid breakpoint scope", () => {
 });
 
 describe("PublicProductGrid navigation", () => {
-  const withSlugs: CategoryWithProducts = {
+  const withPaths: CategoryWithProducts = {
     ...category,
-    slug: "postres",
     products: [
       {
         id: 42,
         name: "Galleta de chocolate",
         description: "Rica y crocante",
         price: "2.00",
-        slug: "galleta-de-chocolate",
-        categorySlug: "postres",
+        publicPath: "galleta-de-chocolate-8f3k2z",
       },
-      // No slug yet (created during the deploy window): legacy fallback.
+      // Sin ruta pública: ruta legada.
       { id: 43, name: "Torta de limón", description: "Con merengue", price: "5.00" },
     ],
   };
@@ -273,19 +271,19 @@ describe("PublicProductGrid navigation", () => {
       next: null,
       previous: null,
       products_count: 2,
-      results: [withSlugs],
+      results: [withPaths],
     });
   });
 
-  it("opens the canonical URL when the product has a slug", async () => {
+  it("opens the canonical URL when the product has a public path", async () => {
     renderPublicProductGrid();
     fireEvent.click(await screen.findByText("Galleta de chocolate"));
     expect(screen.getByTestId("location")).toHaveTextContent(
-      "/dulce-momento/postres/galleta-de-chocolate",
+      "/dulce-momento/galleta-de-chocolate-8f3k2z",
     );
   });
 
-  it("falls back to the legacy URL when the product has no slug", async () => {
+  it("falls back to the legacy URL when the product has no public path", async () => {
     renderPublicProductGrid();
     fireEvent.click(await screen.findByText("Torta de limón"));
     expect(screen.getByTestId("location")).toHaveTextContent(

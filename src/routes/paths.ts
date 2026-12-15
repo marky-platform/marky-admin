@@ -17,5 +17,6 @@ export const ROUTES = {
   PUBLIC_BUSINESS: "/:businessId",
   // Ruta legada con id numérico: redirige a la canónica.
   PUBLIC_PRODUCT_DETAIL: "/:businessId/product/:id",
-  PUBLIC_PRODUCT_CANONICAL: "/:businessId/:categorySlug/:productSlug",
+  // `<nombre-legible>-<codigo>`: el código final identifica al producto.
+  PUBLIC_PRODUCT_CANONICAL: "/:businessId/:productPath",
 };

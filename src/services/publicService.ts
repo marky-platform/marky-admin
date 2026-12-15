@@ -65,15 +65,14 @@ export async function getPublicProduct(
   return mapProduct(response.data);
 }
 
-export async function getPublicProductBySlug(
+export async function getPublicProductByPath(
   businessId: string,
-  categorySlug: string,
-  productSlug: string,
+  productPath: string,
 ): Promise<Product> {
   const response = await publicApi.get(
-    `${baseURL}/${encodeURIComponent(businessId)}/categories/${encodeURIComponent(
-      categorySlug,
-    )}/products/${encodeURIComponent(productSlug)}/`,
+    `${baseURL}/${encodeURIComponent(businessId)}/product-path/${encodeURIComponent(
+      productPath,
+    )}/`,
   );
   return mapProduct(response.data);
 }

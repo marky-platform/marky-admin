@@ -1,16 +1,12 @@
 import { Product, ProductGridItem } from "../types/product";
 import { parseAllergenIds, parseCsvList } from "../utils/productExtras";
-import { UNCATEGORIZED_SLUG } from "../utils/publicUrls";
 
-export const mapProductGridItem = (
-  productData: any,
-  categorySlug?: string | null,
-): ProductGridItem => {
+export const mapProductGridItem = (productData: any): ProductGridItem => {
   return {
     id: productData.id,
     name: productData.name,
-    slug: productData.slug ?? null,
-    categorySlug: categorySlug ?? productData.categorySlug ?? null,
+    publicCode: productData.public_code ?? productData.publicCode ?? null,
+    publicPath: productData.public_path ?? productData.publicPath ?? null,
     description: productData.description,
     image: productData.image ?? undefined,
     // Miniatura (F-24): ausente/null en filas antiguas -> las vistas usan `image`.
@@ -76,11 +72,8 @@ export const mapProduct = (productData: any): Product => {
           usdzFile: model3dData.usdz_file ?? null,
         }
       : null,
-    slug: productData.slug ?? null,
-    // Sin categoría -> `sin-categoria`; con categoría sin slug (deploy) -> null.
-    categorySlug: productData.category
-      ? (productData.category.slug ?? null)
-      : UNCATEGORIZED_SLUG,
+    publicCode: productData.public_code ?? null,
+    publicPath: productData.public_path ?? null,
     is_active: productData.is_active,
     featuredIngredients: parseCsvList(productData.featured_ingredients),
     allergens: parseAllergenIds(productData.allergens),
@@ -126,7 +119,6 @@ export const mapProduct = (productData: any): Product => {
 export const mapCategoryWithProducts = (cat: any) => {
   return {
     ...cat,
-    slug: cat.slug ?? null,
     // forward is_available, fall back to is_active if backend uses legacy field
     is_available:
       cat.is_available !== undefined
@@ -135,7 +127,7 @@ export const mapCategoryWithProducts = (cat: any) => {
           ? cat.is_active
           : true,
     products: Array.isArray(cat.products)
-      ? cat.products.map((p: any) => mapProductGridItem(p, cat.slug))
+      ? cat.products.map((p: any) => mapProductGridItem(p))
       : [],
   };
 };
