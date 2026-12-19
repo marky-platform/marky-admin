@@ -42,6 +42,25 @@ describe("CategoryPills", () => {
     );
   });
 
+  it("reveals the selected category horizontally without scrolling the page", () => {
+    const scrollIntoView = jest.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const bounds = jest.spyOn(Element.prototype, "getBoundingClientRect");
+    bounds.mockImplementation(function (this: Element) {
+      const row = this.getAttribute("role") === "group";
+      return { left: row ? 0 : 120, right: row ? 100 : 180 } as DOMRect;
+    });
+    try {
+      renderPills({ id: 2, name: "Postres" });
+      expect(screen.getByRole("group").scrollLeft).toBe(80);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    } finally {
+      bounds.mockRestore();
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+
   it("selects on click and deselects the active pill (category is optional)", () => {
     const { onSelect } = renderPills({ id: 2, name: "Postres" });
     fireEvent.click(screen.getByRole("button", { name: "Bebidas" }));

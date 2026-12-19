@@ -22,14 +22,22 @@ const CategoryPills = ({
     { enabled: true },
   );
   const categories = data?.results ?? [];
+  const rowRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef<HTMLDivElement | null>(null);
 
   // Una categoría recién creada se agrega al final de la fila: se trae a la vista.
   useEffect(() => {
-    activeRef.current?.scrollIntoView?.({
-      inline: "nearest",
-      block: "nearest",
-    });
+    const row = rowRef.current;
+    const active = activeRef.current;
+    if (!row || !active) return;
+
+    const rowBounds = row.getBoundingClientRect();
+    const activeBounds = active.getBoundingClientRect();
+    if (activeBounds.left < rowBounds.left) {
+      row.scrollLeft += activeBounds.left - rowBounds.left;
+    } else if (activeBounds.right > rowBounds.right) {
+      row.scrollLeft += activeBounds.right - rowBounds.right;
+    }
   }, [selectedCategory?.id, categories.length]);
 
   return (
@@ -70,6 +78,7 @@ const CategoryPills = ({
         Selecciona dónde quieres organizar este producto.
       </Typography>
       <Box
+        ref={rowRef}
         role="group"
         aria-labelledby="product-category-label"
         aria-describedby="product-category-help"

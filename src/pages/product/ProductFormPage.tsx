@@ -7,7 +7,7 @@ import {
   FormikProps,
   setNestedObjectValues,
 } from "formik";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   useNavigate,
   useParams,
@@ -346,9 +346,9 @@ const ProductFormPage = () => {
   };
 
   // El editor no debe heredar el scroll de la pantalla anterior.
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
-  }, [id]);
+  }, [id, isLoadingProduct]);
 
   // Preselect a side-nav section when arriving via a deep link (e.g. from a
   // notification pointing at "?section=destacar"). Runs once on mount.
