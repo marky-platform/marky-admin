@@ -151,7 +151,20 @@ export const CategoryAdminModal: React.FC<CategoryAdminModalProps> = ({
   }, [categories, activeScreen, isLoading, open, initialScreen]);
 
   return (
-    <Dialog open={open} onClose={handleModalClose} fullWidth maxWidth="md">
+    <Dialog
+      open={open}
+      onClose={handleModalClose}
+      fullWidth
+      maxWidth="md"
+      PaperProps={{
+        sx: {
+          m: { xs: 1, sm: 4 },
+          width: { xs: "calc(100% - 16px)", sm: "calc(100% - 64px)" },
+          maxHeight: { xs: "calc(100% - 16px)", sm: "calc(100% - 64px)" },
+          overflow: "hidden",
+        },
+      }}
+    >
       <InsetSurface>
         <Box
           sx={{
@@ -160,7 +173,8 @@ export const CategoryAdminModal: React.FC<CategoryAdminModalProps> = ({
             justifyContent: "space-between",
             width: "100%",
             boxShadow: (theme) => `0px 1px 0px ${theme.palette.border.layout}`,
-            p: 3,
+            p: { xs: 2, sm: 3 },
+            flexShrink: 0,
           }}
         >
           <Box display={"flex"} alignItems={"center"}>
@@ -192,7 +206,7 @@ export const CategoryAdminModal: React.FC<CategoryAdminModalProps> = ({
           />
         </Box>
         {/* ========== MODAL CONTENT ========== */}
-        <DialogContent>
+        <DialogContent key={activeScreen} sx={{ px: { xs: 2, sm: 3 }, minHeight: 0 }}>
           {/* WELCOME ========== */}
           {activeScreen === "welcome" && (
             <Welcome setActiveScreen={setActiveScreen} />

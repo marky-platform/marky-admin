@@ -156,10 +156,11 @@ export const Main: React.FC<MainProps> = ({
   return (
     <Box sx={{ marginBottom: 4 }}>
       {/* Filtros y botón para crear categoría */}
-      <Box display="flex" alignItems="stretch" gap={4} mb={4}>
+      <Box display="flex" flexDirection={{ xs: "column", sm: "row" }} alignItems="stretch" gap={{ xs: 2, sm: 4 }} mb={4}>
         <TextField
           sx={{
-            flex: 3,
+            flex: { sm: 3 },
+            minWidth: 0,
             "& .MuiOutlinedInput-root": {
               height: "100%",
               "& fieldset": { borderColor: "border.field" },
@@ -183,7 +184,7 @@ export const Main: React.FC<MainProps> = ({
           // Aquí podrías manejar el onChange para filtrar la lista
         />
         <Button
-          sx={{ flex: 1, boxShadow: 0, whiteSpace: "nowrap" }}
+          sx={{ flex: { sm: 1 }, boxShadow: 0, minHeight: 40 }}
           variant="contained"
           color="primary"
           onClick={() => {

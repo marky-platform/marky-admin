@@ -106,7 +106,7 @@ const TopProducts = ({
                 {formatSeconds(p.averageEngagedSeconds)} de tiempo promedio
               </Typography>
               <Typography noWrap sx={{ ...pulseText.tiny, color: "pulse.muted", pt: "2px" }}>
-                Clicks en CTA: {formatCount(p.ctaClicks)}
+                Clics en el CTA: {formatCount(p.ctaClicks)}
               </Typography>
             </Box>
             <Box sx={{ textAlign: "right", flexShrink: 0 }}>

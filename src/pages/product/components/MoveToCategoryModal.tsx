@@ -88,7 +88,7 @@ const MoveToCategoryModal: React.FC<MoveToCategoryModalProps> = ({
         </DialogTitle>
         <XButton onClick={handleClose} />
       </Box>
-      <DialogContent>
+      <DialogContent key={mode}>
         {mode === "create" ? (
           <Box sx={{ my: 2 }}>
             <Button onClick={() => setMode("list")} sx={{ mb: 2 }}>

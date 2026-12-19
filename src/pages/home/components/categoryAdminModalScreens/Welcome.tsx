@@ -21,7 +21,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ setActiveScreen }) => {
       <ThemeIllustration
         src={CreateCategoriesEmptyImage}
         alt="Crea tus categorías"
-        sx={{ width: 272, height: 272 }}
+        sx={{ width: 272, maxWidth: "100%", height: "auto" }}
       />
       <Box display="flex" flexDirection="column" alignItems="center">
         <Typography sx={{ fontSize: 16, fontWeight: 500, color: "text.heading" }}>
@@ -35,7 +35,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ setActiveScreen }) => {
         variant="contained"
         color="primary"
         onClick={() => setActiveScreen("createEdit")}
-        sx={{ width: 221, boxShadow: 0 }}
+        sx={{ width: 221, maxWidth: "100%", boxShadow: 0 }}
       >
         Crear categoría
       </Button>

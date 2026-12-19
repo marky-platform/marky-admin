@@ -159,8 +159,8 @@ describe("AnalyticsPulseWidget", () => {
     expect(screen.getByText("01")).toBeInTheDocument();
     expect(screen.getByText("18 s de tiempo promedio")).toBeInTheDocument();
     expect(screen.getByText("1 min 15 s de tiempo promedio")).toBeInTheDocument();
-    expect(screen.getByText("Clicks en CTA: 5")).toBeInTheDocument();
-    expect(screen.getByText("Clicks en CTA: 2")).toBeInTheDocument();
+    expect(screen.getByText("Clics en el CTA: 5")).toBeInTheDocument();
+    expect(screen.getByText("Clics en el CTA: 2")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
     const rows = screen.getAllByRole("listitem").filter((li) => within(li).queryByText(/de tiempo promedio/));
     expect(within(rows[0]).getByTestId("product-thumb")).toHaveAttribute("src", "https://cdn.test/pizza.jpg");
