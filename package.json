@@ -3,37 +3,65 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
+    "@google/model-viewer": "4.4.0",
     "@mui/icons-material": "^6.1.1",
     "@mui/material": "^6.1.1",
+    "@sentry/react": "^11.16.0",
+    "@tanstack/react-query": "^5.63.0",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
     "@types/jest": "^27.5.2",
     "@types/node": "^16.18.110",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^18.3.9",
     "@types/react-dom": "^18.3.0",
+    "axios": "^1.7.9",
+    "date-fns": "^4.1.0",
+    "formik": "^2.4.6",
+    "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-easy-crop": "^5.5.1",
+    "react-phone-input-2": "^2.15.1",
+    "react-router-dom": "^6.26.2",
     "react-scripts": "5.0.1",
+    "react-select": "^5.10.0",
+    "react-toastify": "^10.0.5",
     "typescript": "^4.9.5",
-    "web-vitals": "^2.1.4"
+    "web-vitals": "^2.1.4",
+    "yup": "^1.4.0",
+    "zustand": "^5.0.3"
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
+    "build": "GENERATE_SOURCEMAP=false INLINE_RUNTIME_CHUNK=false react-scripts build",
+    "test": "TZ=America/Asuncion react-scripts test",
+    "test:preview": "node --test api-tests/product-preview.test.js api-tests/business-preview.test.js",
     "eject": "react-scripts eject",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "lint": "eslint src --ext .ts,.tsx --max-warnings 0"
   },
   "eslintConfig": {
     "extends": [
       "react-app",
-      "react-app/jest",
-      "plugin:storybook/recommended"
-    ]
+      "react-app/jest"
+    ],
+    "rules": {
+      "no-console": [
+        "error",
+        {
+          "allow": [
+            "warn",
+            "error"
+          ]
+        }
+      ]
+    }
   },
   "browserslist": {
     "production": [
@@ -48,19 +76,10 @@
     ]
   },
   "devDependencies": {
-    "@chromatic-com/storybook": "^1.9.0",
-    "@storybook/addon-essentials": "^8.3.3",
-    "@storybook/addon-interactions": "^8.3.3",
-    "@storybook/addon-links": "^8.3.3",
-    "@storybook/addon-onboarding": "^8.3.3",
-    "@storybook/blocks": "^8.3.3",
-    "@storybook/preset-create-react-app": "^8.3.3",
-    "@storybook/react": "^8.3.3",
-    "@storybook/react-webpack5": "^8.3.3",
-    "@storybook/test": "^8.3.3",
-    "eslint-plugin-storybook": "^0.8.0",
+    "@types/jest-axe": "^3.5.9",
+    "@types/react-select": "^5.0.1",
+    "jest-axe": "^10.0.0",
     "prop-types": "^15.8.1",
-    "storybook": "^8.3.3",
     "webpack": "^5.95.0"
   }
 }
